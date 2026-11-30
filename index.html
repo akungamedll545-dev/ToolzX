@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ToolzX - V1.0</title>
+<title>ToolzX - V1.1 Playground Upgrade</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
 <style>
@@ -123,6 +123,16 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space 
 .play-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
 .play-title{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
 .playground-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.play-card{transition:transform .22s,border-color .22s,box-shadow .22s;}
+.play-card:hover{transform:translateY(-3px);border-color:var(--accent)88;box-shadow:0 12px 30px #0003;}
+.pg-hero{background:linear-gradient(120deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:18px;position:relative;overflow:hidden;}
+.pg-hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:var(--accent);filter:blur(85px);opacity:.18;right:-30px;top:-60px;pointer-events:none;}
+.pg-kicker{font:11px JetBrains Mono,monospace;letter-spacing:2px;color:var(--accent2);margin-bottom:8px;}
+.pg-search{width:100%;max-width:440px;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;color:var(--text);font:14px "Space Grotesk",sans-serif;margin:0 0 16px;}
+.pg-example{font-size:11px;color:var(--text3);margin:8px 0 10px;line-height:1.5;}
+.pg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.pg-file{display:block;width:100%;padding:12px;background:var(--surface2);border:1px dashed var(--border);border-radius:10px;color:var(--text2);margin:8px 0 12px;}
+.pg-result{font-size:12px;color:var(--text2);margin-top:8px;}
 .user-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px;}
 .role-badge{font-size:11px;padding:3px 10px;border-radius:50px;font-weight:600;}
 .role-owner{background:var(--gold)20;color:var(--gold);border:1px solid var(--gold)40;}
@@ -138,6 +148,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space 
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 .fade-in{animation:fadeIn .35s ease;}
 @media(max-width:768px){.sidebar{transform:translateX(-260px);}.sidebar.open{transform:translateX(0);}.main-content{margin-left:0;}.playground-grid{grid-template-columns:1fr;}.tool-grid{grid-template-columns:1fr 1fr;}}
+
+.pg-toolbar{display:flex;gap:10px;align-items:center;margin:18px 0 10px;flex-wrap:wrap}.pg-toolbar .pg-search{flex:1;min-width:180px}.pg-count{font:11px 'JetBrains Mono',monospace;letter-spacing:2px;color:var(--text3);margin:12px 0}.pg-tool-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0;transition:.2s}.pg-tool-card:hover{border-color:var(--accent);transform:translateY(-2px)}.pg-tool-head{display:flex;gap:10px;align-items:center;margin-bottom:9px}.pg-tool-icon{font-size:23px}.pg-tool-name{font-weight:700;font-size:14px}.pg-tool-cat{font:10px 'JetBrains Mono',monospace;color:var(--accent);text-transform:uppercase;letter-spacing:1px}.pg-tool-card textarea{min-height:78px;resize:vertical}.pg-tool-card .tool-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin-top:10px}.pg-run{margin-top:9px;width:100%}.pg-tool-example{font-size:11px;color:var(--text3);margin:6px 0 9px}.pg-tool-card .input-field{margin-top:5px}
 </style>
 </head>
 <body>
@@ -146,7 +158,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space 
 <div id="page-loading" class="page active">
   <div class="load-logo">ToolzX</div>
   <div class="spinner"></div>
-  <div style="color:var(--text3);font-size:13px;font-family:'JetBrains Mono',monospace">V1.0 — Initializing...</div>
+  <div style="color:var(--text3);font-size:13px;font-family:'JetBrains Mono',monospace">V1.2 — Initializing...</div>
 </div>
 
 <!-- WELCOME -->
@@ -155,8 +167,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space 
   <div class="orb orb2"></div>
   <div class="welcome-content fade-in">
     <div class="logo-big">ToolzX</div>
-    <div class="logo-version">V1.0 — THE ULTIMATE TOOLKIT</div>
-    <div class="welcome-desc">43 powerful tools, 10 beautiful themes, and enterprise-grade security. All in one place.</div>
+    <div class="logo-version">V1.2 — ORIGINAL TOOL LAB</div>
+    <div class="welcome-desc">68 original tools, 10 beautiful themes, and enterprise-grade security. All in one place.</div>
     <button class="btn-primary" onclick="goTo('survey')">Get Started →</button>
   </div>
 </div>
@@ -219,19 +231,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space 
   <div class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <div class="sidebar-logo-text">ToolzX</div>
-      <div class="sidebar-logo-ver">V1.0 — ULTIMATE TOOLKIT</div>
+      <div class="sidebar-logo-ver">V1.2 — ORIGINAL TOOL LAB</div>
     </div>
     <div class="sidebar-nav">
       <div class="nav-section">MAIN</div>
       <div class="nav-item active" onclick="showSection('home',this)"><span class="icon">🏠</span>Home</div>
-      <div class="nav-item" onclick="showSection('downloader',this)"><span class="icon">⬇️</span>Downloader</div>
-      <div class="nav-item" onclick="showSection('generators',this)"><span class="icon">⚡</span>Generators</div>
-      <div class="nav-item" onclick="showSection('converters',this)"><span class="icon">🔄</span>Converters</div>
-      <div class="nav-item" onclick="showSection('security',this)"><span class="icon">🔒</span>Security Tools</div>
       <div class="nav-section">CREATIVE</div>
-      <div class="nav-item" onclick="showSection('design',this)"><span class="icon">🎨</span>Design Tools</div>
-      <div class="nav-item" onclick="showSection('text',this)"><span class="icon">📝</span>Text Tools</div>
-      <div class="nav-item" onclick="showSection('calculator',this)"><span class="icon">🧮</span>Calculators</div>
       <div class="nav-section">PLAYGROUND</div>
       <div class="nav-item" onclick="showSection('playground',this)"><span class="icon">🎮</span>Playground</div>
       <div class="nav-item" id="admin-nav" onclick="showSection('admin',this)" style="display:none"><span class="icon">⚙️</span>Admin Panel</div>
@@ -275,20 +280,20 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space 
       <!-- DOWNLOADER -->
       <div id="section-downloader" class="fade-in" style="display:none">
         <div class="section-title">⬇️ Downloader</div>
-        <div class="section-sub">Download videos & audio from popular platforms</div>
+        <div class="section-sub">Download direct media files. Social-platform links need an authorized media API/backend.</div>
         <div style="display:flex;gap:8px;margin-bottom:18px">
           <button class="btn-sm" id="tab-video" onclick="switchDLTab('video')">📹 Video</button>
           <button class="btn-ghost" id="tab-audio" onclick="switchDLTab('audio')">🎵 Audio</button>
         </div>
         <div id="dl-video" class="play-card">
           <div class="play-title">📹 Video Downloader (No Watermark)</div>
-          <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Supports: TikTok, Instagram, YouTube, Twitter/X, Facebook</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Supports direct .mp4 / .webm / .mov file URLs. Paste a direct media-file link.</div>
           <div class="input-row"><input type="url" class="input-field" id="video-url" placeholder="Paste video URL..."><button class="btn-sm" onclick="downloadVideo()">Download</button></div>
           <div class="tool-output" id="video-out" style="display:none"></div>
-          <div style="font-size:12px;color:var(--text3);margin-top:8px">⚠️ For personal use only. Respect copyright.</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:8px">Example: https://example.com/video.mp4 · Only download files you own or have permission to save.</div>
         </div>
         <div id="dl-audio" class="play-card" style="display:none">
-          <div class="play-title">🎵 Audio Extractor</div>
+          <div class="play-title">🎵 Audio File Downloader</div><div class="pg-example">Example: https://example.com/audio.mp3</div>
           <div class="input-row"><input type="url" class="input-field" id="audio-url" placeholder="Paste URL..."><button class="btn-sm" onclick="downloadAudio()">Extract</button></div>
           <div class="tool-output" id="audio-out" style="display:none"></div>
         </div>
@@ -540,48 +545,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space 
       </div>
       <!-- PLAYGROUND -->
       <div id="section-playground" class="fade-in" style="display:none">
-        <div class="section-title">🎮 Playground</div>
-        <div class="section-sub">Fun tools, games & experiments</div>
-        <div class="playground-grid">
-          <div class="play-card"><div class="play-title">🪙 Coin Flipper</div>
-            <div id="coin" style="font-size:80px;text-align:center;padding:14px;cursor:pointer;transition:.4s" onclick="flipCoin()">🪙</div>
-            <button class="btn-sm" style="width:100%" onclick="flipCoin()">Flip!</button>
-            <div class="tool-output" id="coin-out" style="text-align:center"></div>
-          </div>
-          <div class="play-card"><div class="play-title">✂️ Rock Paper Scissors</div>
-            <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px">
-              <button style="font-size:34px;background:none;border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.2s" onclick="playRPS('rock')" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">🪨</button>
-              <button style="font-size:34px;background:none;border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.2s" onclick="playRPS('paper')" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">📄</button>
-              <button style="font-size:34px;background:none;border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.2s" onclick="playRPS('scissors')" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">✂️</button>
-            </div>
-            <div id="rps-out" style="text-align:center;font-size:14px"></div>
-          </div>
-          <div class="play-card"><div class="play-title">⌨️ Typing Speed Test</div>
-            <div id="type-txt" style="font-size:13px;line-height:1.8;color:var(--text2);background:var(--surface2);padding:12px;border-radius:8px;margin-bottom:10px"></div>
-            <input type="text" class="input-field" id="type-in" placeholder="Start typing..." oninput="checkTyping()" disabled>
-            <div id="type-stats" style="font-size:13px;color:var(--text2);margin-top:6px"></div>
-            <button class="btn-sm" onclick="startTyping()" style="margin-top:8px">Start</button>
-          </div>
-          <div class="play-card"><div class="play-title">🔢 Number Guessing</div>
-            <div id="guess-hint" style="font-size:13px;color:var(--text2);margin-bottom:10px">I'm thinking 1-100...</div>
-            <div class="input-row"><input type="number" class="input-field" id="guess-in" min="1" max="100" placeholder="Your guess..."><button class="btn-sm" onclick="makeGuess()">Guess</button></div>
-            <div id="guess-out" style="font-size:14px;margin-top:8px"></div>
-            <button class="btn-ghost" onclick="newGuess()" style="margin-top:8px">New Game</button>
-          </div>
-          <div class="play-card"><div class="play-title">🎯 Tic Tac Toe</div>
-            <div id="ttt-board" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:10px"></div>
-            <div id="ttt-status" style="font-size:13px;text-align:center;margin-bottom:8px">Your turn (X)</div>
-            <button class="btn-sm" onclick="resetTTT()" style="width:100%">New Game</button>
-          </div>
-          <div class="play-card"><div class="play-title">🎨 Drawing Canvas</div>
-            <canvas id="draw-cv" width="300" height="180" style="background:#fff;border-radius:8px;cursor:crosshair;width:100%;touch-action:none"></canvas>
-            <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
-              <input type="color" id="draw-color" value="#7c3aed" style="width:38px;height:34px;border:none;border-radius:6px">
-              <input type="range" id="draw-sz" min="1" max="20" value="4" style="flex:1">
-              <button class="btn-ghost" onclick="clearCanvas()" style="padding:7px 12px">Clear</button>
-            </div>
-          </div>
-        </div>
+        <div class="pg-hero"><div class="pg-kicker">TOOLZX / ORIGINAL LAB / 68</div><div class="section-title">⏤⏤⏤ PLAYGROUND ⏤⏤⏤</div><div class="section-sub" style="margin:6px 0 0">68 original browser tools. Pilih command, masukkan data, lalu jalankan.</div></div>
+        <div class="pg-toolbar"><input class="pg-search" id="pg-search" placeholder="⌕ Cari 68 tools..." oninput="filterPlayground(this.value)"><select class="input-field" id="pg-category" onchange="filterPGCategory(this.value)" style="max-width:190px"><option value="all">Semua kategori</option><option>Text</option><option>Developer</option><option>Data</option><option>Image</option><option>Utility</option><option>Generator</option></select></div>
+        <div class="pg-count" id="pg-count">68 ORIGINAL TOOLS</div>
+        <div class="playground-grid" id="pg-custom-grid"></div>
       </div>
       <!-- ADMIN -->
       <div id="section-admin" class="fade-in" style="display:none">
@@ -753,60 +720,23 @@ async function loadProfile(){
   cProfile=data;
 }
 function sanitize(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
-let savingName=false;
-function normalizeUsername(value){
-  return value.trim().replace(/\\s+/g,' ');
-}
-async function usernameAlreadyUsed(name){
-  const wanted=normalizeUsername(name).toLocaleLowerCase();
-  const{data,error}=await sb.from('profiles').select('id,username').neq('id',cUser.id);
-  if(error)throw error;
-  return (data||[]).some(row=>normalizeUsername(row.username||'').toLocaleLowerCase()===wanted);
-}
 async function saveName(){
-  if(savingName)return;
-  const input=document.getElementById('username-input');
-  const name=normalizeUsername(input.value);
-  if(name.length<2){toast('Name must be at least 2 characters!','error');input.focus();return;}
-  if(!cUser){toast('Please sign in again!','error');return;}
-  savingName=true;
-  const submit=input.parentElement.querySelector('button');
-  if(submit)submit.disabled=true;
-  try{
-    if(await usernameAlreadyUsed(name)){
-      toast('That name is already used. Choose another one.','error');
-      input.focus();
-      return;
-    }
-    const{data:all,error:allError}=await sb.from('profiles').select('id');
-    if(allError)throw allError;
-    const role=(!all||all.length===0)?'owner':'member';
-    const badge=role==='owner'?'gold':'none';
-    const{error}=await sb.from('profiles').upsert({id:cUser.id,username:name,role,badge,referral_source:surveyPicks,updated_at:new Date().toISOString()});
-    if(error)throw error;
-    await loadProfile();
-    goTo('main');
-    toast('Welcome to ToolzX! 🔥');
-  }catch(error){
-    toast(error.message||'Could not save name. Try again.','error');
-  }finally{
-    savingName=false;
-    if(submit)submit.disabled=false;
-  }
+  const name=sanitize(document.getElementById('username-input').value.trim());
+  if(!name||name.length<2){toast('Name too short!','error');return;}
+  const{data:all}=await sb.from('profiles').select('id');
+  const role=(!all||all.length===0)?'owner':'member';
+  const badge=role==='owner'?'gold':'none';
+  const{error}=await sb.from('profiles').upsert({id:cUser.id,username:name,role,badge,referral_source:surveyPicks,updated_at:new Date().toISOString()});
+  if(error){toast(error.message,'error');return;}
+  await loadProfile();goTo('main');toast('Welcome to ToolzX! 🔥');
 }
 async function saveProfile(){
-  const name=normalizeUsername(document.getElementById('edit-name').value);
+  const name=sanitize(document.getElementById('edit-name').value.trim());
   const av=document.getElementById('edit-av').value.trim();
-  if(name.length<2){toast('Name must be at least 2 characters!','error');return;}
-  try{
-    if(await usernameAlreadyUsed(name)){
-      toast('That name is already used by another person.','error');
-      return;
-    }
-    const{error}=await sb.from('profiles').update({username:name,avatar_url:av||null,updated_at:new Date().toISOString()}).eq('id',cUser.id);
-    if(error)throw error;
-    await loadProfile();initMain();loadProfilePage();toast('Saved! ✅');
-  }catch(error){toast(error.message||'Could not update profile.','error');}
+  if(!name){toast('Name required!','error');return;}
+  const{error}=await sb.from('profiles').update({username:name,avatar_url:av||null,updated_at:new Date().toISOString()}).eq('id',cUser.id);
+  if(error)toast(error.message,'error');
+  else{await loadProfile();initMain();loadProfilePage();toast('Saved! ✅');}
 }
 
 // ===== MAIN =====
@@ -916,8 +846,29 @@ function clickTTT(i){if(tttBoard[i]||chkTTT())return;tttBoard[i]=tttTurn;const w
 function chkTTT(){const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const[a,b,c]of wins)if(tttBoard[a]&&tttBoard[a]===tttBoard[b]&&tttBoard[a]===tttBoard[c])return tttBoard[a];return null;}
 function initDrawCanvas(){const cv=document.getElementById('draw-cv');if(!cv)return;drawCtx=cv.getContext('2d');const getPos=(e,r)=>[((e.touches?e.touches[0].clientX:e.clientX)-r.left)*(cv.width/r.width),((e.touches?e.touches[0].clientY:e.clientY)-r.top)*(cv.height/r.height)];cv.addEventListener('mousedown',e=>{drawing=true;const r=cv.getBoundingClientRect();[lastX,lastY]=getPos(e,r);});cv.addEventListener('mousemove',e=>{if(!drawing)return;const r=cv.getBoundingClientRect();const[x,y]=getPos(e,r);drawCtx.beginPath();drawCtx.strokeStyle=document.getElementById('draw-color').value;drawCtx.lineWidth=document.getElementById('draw-sz').value;drawCtx.lineCap='round';drawCtx.moveTo(lastX,lastY);drawCtx.lineTo(x,y);drawCtx.stroke();lastX=x;lastY=y;});cv.addEventListener('mouseup',()=>drawing=false);cv.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const r=cv.getBoundingClientRect();[lastX,lastY]=getPos(e,r);},{passive:false});cv.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const r=cv.getBoundingClientRect();const[x,y]=getPos(e,r);drawCtx.beginPath();drawCtx.strokeStyle=document.getElementById('draw-color').value;drawCtx.lineWidth=document.getElementById('draw-sz').value;drawCtx.lineCap='round';drawCtx.moveTo(lastX,lastY);drawCtx.lineTo(x,y);drawCtx.stroke();lastX=x;lastY=y;},{passive:false});cv.addEventListener('touchend',()=>drawing=false);}
 function clearCanvas(){if(drawCtx){const c=document.getElementById('draw-cv');drawCtx.clearRect(0,0,c.width,c.height);}}
-function downloadVideo(){const url=document.getElementById('video-url').value.trim();if(!url){toast('Enter URL!','error');return;}const out=document.getElementById('video-out');out.style.display='block';out.textContent='🔄 Processing...';setTimeout(()=>{out.innerHTML=`✅ Use these services:\n<a href="https://ssstik.io" target="_blank" style="color:var(--accent)">📥 TikTok DL</a>  <a href="https://igram.world" target="_blank" style="color:var(--accent)">📥 Instagram DL</a>  <a href="https://y2mate.com" target="_blank" style="color:var(--accent)">📥 YouTube DL</a>`;},1200);}
-function downloadAudio(){const url=document.getElementById('audio-url').value.trim();if(!url){toast('Enter URL!','error');return;}const out=document.getElementById('audio-out');out.style.display='block';out.innerHTML=`✅ Audio services:\n<a href="https://ytmp3.cc" target="_blank" style="color:var(--accent)">🎵 YT→MP3</a>  <a href="https://soundcloudtomp3.app" target="_blank" style="color:var(--accent)">🎵 SC→MP3</a>`;}
+async function saveDirectMedia(inputId,outId,kind){
+  const raw=document.getElementById(inputId).value.trim(),out=document.getElementById(outId);out.style.display='block';
+  if(!raw){out.textContent='Masukkan URL file terlebih dahulu.';return;}
+  let u;try{u=new URL(raw);if(!['http:','https:'].includes(u.protocol))throw 0;}catch(e){out.textContent='URL tidak valid. Gunakan alamat https:// yang benar.';return;}
+  const ext=(u.pathname.split('.').pop()||'').toLowerCase();const allowed=kind==='video'?['mp4','webm','mov','m4v']:['mp3','wav','ogg','m4a','aac','flac'];
+  if(!allowed.includes(ext)){out.textContent='Link ini bukan URL file media langsung. ToolzX tidak akan mengalihkan kamu ke situs downloader lain. Untuk link platform sosial, diperlukan API/backend resmi yang memang diizinkan platform.';return;}
+  out.textContent='⏳ Mengambil file...';
+  try{const res=await fetch(u.href);if(!res.ok)throw new Error('Server merespons '+res.status);const blob=await res.blob();if(!blob.type.startsWith(kind==='video'?'video/':'audio/'))throw new Error('Tipe file tidak sesuai atau server tidak mengirim file media.');const a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download=(u.pathname.split('/').pop()||('toolzx-media.'+ext)).replace(/[^a-zA-Z0-9._-]/g,'_');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(obj),30000);out.textContent='✅ File siap disimpan. Jika tidak muncul, server mungkin membatasi akses CORS.';}
+  catch(err){out.textContent='Gagal mengambil file: '+err.message+'. Server mungkin memblokir akses browser (CORS) atau URL bukan file langsung.';}
+}
+function downloadVideo(){saveDirectMedia('video-url','video-out','video');}
+function downloadAudio(){saveDirectMedia('audio-url','audio-out','audio');}
+function setPGExample(id,value){document.getElementById(id).value=value;}
+function xmlEscape(v){return String(v).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));}
+function jsonNodeXML(key,value){const tag=String(key).replace(/[^A-Za-z0-9_.-]/g,'_')||'item';if(Array.isArray(value))return value.map(v=>jsonNodeXML(tag,v)).join('');if(value&&typeof value==='object')return `<${tag}>${Object.entries(value).map(([k,v])=>jsonNodeXML(k,v)).join('')}</${tag}>`;return `<${tag}>${xmlEscape(value===null?'':value)}</${tag}>`;}
+function jsonToXML(){const out=document.getElementById('pg-json-xml-out');try{const obj=JSON.parse(document.getElementById('pg-json-xml').value);out.textContent='<?xml version="1.0" encoding="UTF-8"?>\n<root>'+Object.entries(obj&&typeof obj==='object'?obj:{value:obj}).map(([k,v])=>jsonNodeXML(k,v)).join('')+'</root>'; }catch(e){out.textContent='JSON error: '+e.message;}}
+function jpgToXML(){const f=document.getElementById('jpg-xml-file').files[0],status=document.getElementById('jpg-xml-status');if(!f){status.textContent='Pilih file JPG dahulu.';return;}if(!['image/jpeg'].includes(f.type)){status.textContent='File harus JPG/JPEG.';return;}const reader=new FileReader();reader.onload=()=>{const b64=String(reader.result).split(',')[1]||'';const xml='<?xml version="1.0" encoding="UTF-8"?>\n<image><filename>'+xmlEscape(f.name)+'</filename><mimeType>image/jpeg</mimeType><sizeBytes>'+f.size+'</sizeBytes><encoding>base64</encoding><data>'+b64+'</data></image>';const blob=new Blob([xml],{type:'application/xml'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=f.name.replace(/\.(jpe?g)$/i,'')+'.xml';a.click();URL.revokeObjectURL(u);status.textContent='✅ XML berhasil dibuat ('+Math.round(xml.length/1024)+' KB). Gambar disimpan sebagai Base64 di dalam XML.';};reader.onerror=()=>status.textContent='Gagal membaca file.';reader.readAsDataURL(f);}
+function setDiffExample(){setPGExample('diff-a','ToolzX version 1.0');setPGExample('diff-b','ToolzX version 1.1 - Playground upgraded');}
+function runTextDiff(){const a=document.getElementById('diff-a').value,b=document.getElementById('diff-b').value;const out=document.getElementById('diff-out');if(a===b){out.textContent='Tidak ada perbedaan.';return;}const al=a.split(/\s+/),bl=b.split(/\s+/),removed=al.filter(x=>!bl.includes(x)),added=bl.filter(x=>!al.includes(x));out.textContent='− Removed: '+(removed.join(' ')||'(none)')+'\n+ Added: '+(added.join(' ')||'(none)');}
+function testRegex(){const out=document.getElementById('regex-out');try{const p=document.getElementById('regex-pattern').value,r=new RegExp(p,'g'),txt=document.getElementById('regex-text').value,m=[...txt.matchAll(r)].map(x=>x[0]);out.textContent=m.length?`Found ${m.length} match(es):\n${m.join('\n')}`:'No matches found.';}catch(e){out.textContent='Regex error: '+e.message;}}
+function compressImage(){const f=document.getElementById('compress-file').files[0],out=document.getElementById('compress-status');if(!f){out.textContent='Pilih gambar terlebih dahulu.';return;}const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);const type=document.getElementById('compress-format').value,q=Math.max(.1,Math.min(1,(+document.getElementById('compress-quality').value||82)/100));c.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob){out.textContent='Format tidak didukung browser.';return;}const a=document.createElement('a'),u=URL.createObjectURL(blob),ext=type==='image/jpeg'?'jpg':type==='image/png'?'png':'webp';a.href=u;a.download=f.name.replace(/\.[^.]+$/,'')+'.'+ext;a.click();URL.revokeObjectURL(u);out.textContent=`Done · ${Math.round(f.size/1024)} KB → ${Math.round(blob.size/1024)} KB`;},type,q);};img.onerror=()=>{URL.revokeObjectURL(url);out.textContent='Gagal membaca gambar.';};img.src=url;}
+function decodeJWT(){const out=document.getElementById('jwt-output'),parts=document.getElementById('jwt-input').value.trim().split('.');if(parts.length<2){out.textContent='Token JWT tidak valid.';return;}try{const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));out.textContent='HEADER\n'+JSON.stringify(dec(parts[0]),null,2)+'\n\nPAYLOAD\n'+JSON.stringify(dec(parts[1]),null,2)+'\n\n⚠️ Decode only — signature is NOT verified.';}catch(e){out.textContent='Tidak dapat decode token: '+e.message;}}
+function filterPlayground(q){document.querySelectorAll('#section-playground .pg-tool').forEach(card=>{card.style.display=card.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});document.querySelectorAll('#pg-game-grid .play-card').forEach(card=>{card.style.display=card.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
 function switchDLTab(t){document.getElementById('dl-video').style.display=t==='video'?'block':'none';document.getElementById('dl-audio').style.display=t==='audio'?'block':'none';document.getElementById('tab-video').className=t==='video'?'btn-sm':'btn-ghost';document.getElementById('tab-audio').className=t==='audio'?'btn-sm':'btn-ghost';}
 async function loadAdmin(){if(!['admin','owner'].includes(cProfile?.role))return;const{data:users}=await sb.from('profiles').select('*').order('created_at');const listEl=document.getElementById('user-list');if(!users?.length){listEl.innerHTML='<div style="color:var(--text2)">No users.</div>';return;}listEl.innerHTML=users.map(u=>`<div class="user-row"><div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${(u.username||'?')[0].toUpperCase()}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.username||'Unknown'} ${u.badge==='gold'?'⭐':u.badge==='blue'?'🔵':''}</div><div style="font-size:11px;color:var(--text2)">${u.id.slice(0,12)}...</div></div><span class="role-badge role-${u.role}">${u.role}</span>${cProfile.role==='owner'&&u.id!==cUser.id?`<select onchange="changeRole('${u.id}',this.value)" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:12px"><option ${u.role==='member'?'selected':''}>member</option><option ${u.role==='admin'?'selected':''}>admin</option></select>`:''}</div>`).join('');document.getElementById('admin-stats').innerHTML=[['Total',users.length],['Admins',users.filter(u=>u.role==='admin').length],['Members',users.filter(u=>u.role==='member').length]].map(([k,v])=>`<div style="background:var(--surface2);border-radius:10px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:700;color:var(--accent)">${v}</div><div style="font-size:12px;color:var(--text2)">${k}</div></div>`).join('');}
 async function changeRole(uid,role){if(cProfile?.role!=='owner'){toast('Owner only!','error');return;}const badge=role==='admin'?'blue':'none';const{error}=await sb.from('profiles').update({role,badge}).eq('id',uid);if(error)toast(error.message,'error');else{toast('Role updated! 🔥');loadAdmin();}}
@@ -929,14 +880,91 @@ function loadTheme(){try{const t=localStorage.getItem('toolzx-theme');if(t)setTh
 function copyEl(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>toast('Copied! 📋'));}
 function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast show ${type}`;setTimeout(()=>t.className='toast',3000);}
 
-// Enter key submits the display-name form.
-document.getElementById('username-input')?.addEventListener('keydown',event=>{
-  if(event.key==='Enter'){
-    event.preventDefault();
-    saveName();
-  }
-});
 
+const ORIGINAL_TOOLS = [
+['Text','🧽','Whitespace Cleaner','Rapikan spasi dan baris kosong.','  Halo   ToolzX  \n\n  Playground  ','clean'],
+['Text','🔠','Case Switcher','Ubah huruf besar, kecil, atau Title Case.','toolzx original playground','case'],
+['Text','🔢','Word & Character Counter','Hitung kata, karakter, dan baris.','ToolzX is an original toolkit.','count'],
+['Text','🔁','Text Reverser','Balik urutan karakter.','ToolzX','reverse'],
+['Text','🔤','Line Sorter','Urutkan baris A sampai Z.','banana\napple\norange','sort'],
+['Text','🧹','Duplicate Line Remover','Hapus baris duplikat.','alpha\nbeta\nalpha','unique'],
+['Text','🔗','Slug Maker','Ubah teks menjadi URL slug.','ToolzX Playground Masterpiece','slug'],
+['Text','🧩','Text to Binary','Konversi teks ke biner UTF-8.','Hello','binary'],
+['Text','📖','Binary to Text','Baca data biner menjadi teks.','01001000 01101001','unbinary'],
+['Text','🔐','Base64 Encoder','Encode teks ke Base64.','ToolzX','b64'],
+['Text','🔓','Base64 Decoder','Decode string Base64.','VG9vbHpY','unb64'],
+['Text','🔣','URL Encoder','Encode karakter khusus URL.','hello world?x=1&y=2','url'],
+['Text','🌐','URL Decoder','Decode teks URL.','hello%20world%3F','unurl'],
+['Text','🧾','HTML Entity Encoder','Escape karakter HTML.','<h1>ToolzX & Lab</h1>','html'],
+['Text','🪄','HTML Entity Decoder','Baca entity HTML.','&lt;b&gt;Hi&lt;/b&gt;','unhtml'],
+['Text','🔡','Morse Encoder','Ubah teks ke kode Morse.','SOS TOOLZX','morse'],
+['Text','🧭','Morse Decoder','Decode kode Morse sederhana.','... --- ...','unmorse'],
+['Developer','{}','JSON Formatter','Format JSON agar mudah dibaca.','{"name":"ToolzX","version":1}','json'],
+['Developer','🗜️','JSON Minifier','Kecilkan JSON tanpa spasi.','{ "active": true, "count": 3 }','minjson'],
+['Developer','🧪','JSON Validator','Validasi struktur JSON.','{"ok":true}','validjson'],
+['Developer','🧱','XML Formatter','Rapikan XML sederhana.','<root><name>ToolzX</name></root>','xml'],
+['Developer','🧷','CSS Beautifier','Rapikan deklarasi CSS.','body{color:red;background:#111}','css'],
+['Developer','⚡','CSS Minifier','Hapus spasi CSS yang tidak perlu.','h1 { color: red; }','mincss'],
+['Developer','🧰','JS Bracket Checker','Periksa pasangan kurung kode.','function hi(){ return [1,2]; }','brackets'],
+['Developer','🔎','Regex Match Finder','Cari kecocokan regex dalam teks.','Email: demo@example.com','regex'],
+['Developer','🆔','UUID Generator','Buat UUID v4 acak.','Generate a new UUID','uuid'],
+['Developer','⏱️','Unix Timestamp','Konversi timestamp ke tanggal lokal.','1796000000','timestamp'],
+['Developer','📅','Date to Timestamp','Konversi tanggal ke Unix timestamp.','2026-11-30T12:00:00','dateunix'],
+['Developer','🎨','HEX to RGB','Konversi warna HEX ke RGB.','#7c3aed','hexrgb'],
+['Developer','🌈','RGB to HEX','Konversi RGB ke HEX.','124,58,237','rgbhex'],
+['Data','📊','CSV Preview','Tampilkan ringkasan CSV sederhana.','name,score\nAyu,90\nBima,85','csv'],
+['Data','🧮','CSV to JSON','Ubah CSV sederhana menjadi JSON.','name,age\nAyu,17\nBima,16','csvjson'],
+['Data','📦','JSON to CSV','Ubah array JSON menjadi CSV.','[{"name":"Ayu","age":17}]','jsoncsv'],
+['Data','📋','List to JSON','Ubah daftar baris menjadi array JSON.','red\nblue\ngreen','listjson'],
+['Data','🔍','JSON Key Explorer','Tampilkan semua key dari JSON.','{"user":{"name":"Ayu","id":7}}','keys'],
+['Data','📏','Text Byte Size','Hitung ukuran teks UTF-8.','ToolzX 🚀','bytes'],
+['Data','🔢','Number Base Converter','Konversi angka desimal, biner, hex.','255','base'],
+['Data','➗','Average Calculator','Hitung rata-rata angka.','10,20,30,40','average'],
+['Data','📈','Median Calculator','Hitung nilai tengah.','8,2,5,1,9','median'],
+['Data','🎯','Random Number','Ambil angka acak dari rentang.','1-100','random'],
+['Data','🧮','Percentage Calculator','Hitung X persen dari Y.','15,240','percent'],
+['Utility','⏳','Countdown Planner','Hitung sisa waktu menuju tanggal.','2027-01-01','countdown'],
+['Utility','🕰️','World Clock Offset','Lihat waktu berdasarkan offset UTC.','7','clock'],
+['Utility','📐','Unit Length Converter','Konversi meter, cm, km, inch.','150 cm to m','length'],
+['Utility','⚖️','Weight Converter','Konversi kg, gram, pound.','2 kg to lb','weight'],
+['Utility','🌡️','Temperature Converter','Konversi Celsius, Fahrenheit, Kelvin.','30 C to F','temp'],
+['Utility','💾','Storage Size Converter','Konversi KB, MB, GB.','1024 MB to GB','storage'],
+['Utility','🎲','Dice Roller','Lempar dadu digital.','1d20','dice'],
+['Utility','🪙','Coin Toss','Lempar koin digital.','heads or tails','coin'],
+['Utility','🎨','Gradient CSS Maker','Buat CSS linear gradient.','135deg, #7c3aed, #06b6d4','gradient'],
+['Utility','🔳','ASCII Art Text','Buat teks banner ASCII ringkas.','TOOLZX','ascii'],
+['Utility','🧠','Palindrome Checker','Periksa apakah teks palindrome.','kasur rusak','palindrome'],
+['Utility','🔤','Vowel Counter','Hitung huruf vokal.','ToolzX Playground','vowels'],
+['Utility','🔡','Alphabet Position','Ubah huruf menjadi posisi alfabet.','ABC','alpha'],
+['Utility','🧩','Initials Maker','Ambil inisial dari nama.','ToolzX Original Lab','initials'],
+['Utility','🔀','Text Shuffle','Acak urutan karakter.','PLAYGROUND','shuffle'],
+['Utility','🧵','Repeat Text','Ulangi teks beberapa kali.','Hi|3','repeat'],
+['Utility','🧷','Prefix & Suffix','Tambahkan awalan dan akhiran ke baris.','one\ntwo\nthree','wrap'],
+['Generator','🔑','Passphrase Maker','Buat passphrase acak dari kata.','4','passphrase'],
+['Generator','🏷️','Username Ideas','Buat variasi username sederhana.','fikzz','username'],
+['Generator','💬','Bio Generator','Buat template bio singkat.','Developer','bio'],
+['Generator','📣','Hashtag Generator','Buat hashtag dari kata kunci.','web development','hashtags'],
+['Generator','📝','Lorem Ipsum','Buat teks placeholder.','3','lorem'],
+['Generator','📮','Email Template','Buat template email singkat.','Project update','email'],
+['Image','🖼️','Image Data URI Info','Baca metadata file gambar lokal.','Pilih file gambar di bawah','imageinfo'],
+['Image','📐','Image Dimension Checker','Tampilkan ukuran dan rasio gambar.','Pilih file gambar di bawah','dimensions'],
+['Image','🧊','Image to Base64','Encode gambar lokal menjadi data URI.','Pilih file gambar di bawah','imgbase64'],
+['Image','📄','JPG to XML','Bungkus data JPG Base64 ke file XML.','Pilih file JPG di bawah','jpgxml']
+];
+function buildOriginalTools(){const grid=document.getElementById('pg-custom-grid');if(!grid)return;grid.innerHTML=ORIGINAL_TOOLS.map((t,i)=>`<article class="pg-tool-card" data-cat="${t[0]}"><div class="pg-tool-head"><span class="pg-tool-icon">${t[1]}</span><div style="min-width:0;flex:1"><div class="pg-tool-name">${String(i+1).padStart(2,'0')}. ${t[2]}</div><div class="pg-tool-cat">${t[0]} · TOOLZX ORIGINAL</div></div></div><div class="pg-tool-example">${t[3]}</div>${t[8]==='imageinfo'||t[8]==='dimensions'||t[8]==='imgbase64'||t[8]==='jpgxml'?`<input type="file" class="input-field" id="pgf-${i}" accept="image/*">`:`<textarea class="input-field" id="pgi-${i}" placeholder="Masukkan input...">${escapeHTML(t[4])}</textarea>`}<button class="btn-sm pg-run" onclick="runOriginalTool(${i})">▶ Jalankan command</button><div class="tool-output" id="pgo-${i}" style="display:none"></div></article>`).join('');document.getElementById('pg-count').textContent=`${ORIGINAL_TOOLS.length} ORIGINAL TOOLS · LOCAL BROWSER`}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function outTool(i,v){const e=document.getElementById('pgo-'+i);e.style.display='block';e.textContent=String(v);}
+function runOriginalTool(i){const t=ORIGINAL_TOOLS[i],v=document.getElementById('pgi-'+i)?.value||'',op=t[5];try{let r='';const nums=v.split(/[ ,]+/).map(Number).filter(Number.isFinite);switch(op){
+case'clean':r=v.split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n');break;case'case':r=v.toUpperCase()+'\n\n'+v.toLowerCase()+'\n\n'+v.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());break;case'count':r=`Words: ${(v.trim().match(/\S+/g)||[]).length}\nCharacters: ${v.length}\nNo spaces: ${v.replace(/\s/g,'').length}\nLines: ${v? v.split('\n').length:0}`;break;case'reverse':r=[...v].reverse().join('');break;case'sort':r=v.split('\n').sort((a,b)=>a.localeCompare(b)).join('\n');break;case'unique':r=[...new Set(v.split('\n'))].join('\n');break;case'slug':r=v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');break;case'binary':r=[...new TextEncoder().encode(v)].map(x=>x.toString(2).padStart(8,'0')).join(' ');break;case'unbinary':r=new TextDecoder().decode(new Uint8Array(v.trim().split(/\s+/).map(x=>parseInt(x,2))));break;case'b64':r=btoa(unescape(encodeURIComponent(v)));break;case'unb64':r=decodeURIComponent(escape(atob(v.trim())));break;case'url':r=encodeURIComponent(v);break;case'unurl':r=decodeURIComponent(v);break;case'html':r=v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');break;case'unhtml':{let d=document.createElement('textarea');d.innerHTML=v;r=d.value;break}case'morse':{let m={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..',' ':'/'};r=v.toLowerCase().split('').map(c=>m[c]||'').join(' ');break}case'unmorse':{let m={'.-':'a','-...':'b','-.-.':'c','-..':'d','.':'e','..-.':'f','--.':'g','....':'h','..':'i','.---':'j','-.-':'k','.-..':'l','--':'m','-.':'n','---':'o','.--.':'p','--.-':'q','.-.':'r','...':'s','-':'t','..-':'u','...-':'v','.--':'w','-..-':'x','-.--':'y','--..':'z','/':' '};r=v.split(' ').map(x=>m[x]||'?').join('');break}case'json':case'minjson':case'validjson':{let j=JSON.parse(v);r=op==='minjson'?JSON.stringify(j):JSON.stringify(j,null,2);break}case'xml':r=v.replace(/></g,'>\n<');break;case'css':r=v.replace(/\{/g,' {\n  ').replace(/;/g,';\n  ').replace(/\}/g,'\n}\n');break;case'mincss':r=v.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{}:;,])\s*/g,'$1').trim();break;case'brackets':{let st=[],pairs={')':'(',']':'[','}':'{'},ok=true;for(let c of v){if('([{'.includes(c))st.push(c);else if(')]}'.includes(c)&&st.pop()!==pairs[c]){ok=false;break}}r=ok&&!st.length?'Brackets balanced ✓':'Bracket mismatch detected';break}case'regex':{let m=v.match(/^\/(.*)\/([gimsuy]*)$/),p=m?m[1]:v,fl=m?m[2]:'g';r=(document.getElementById('pgi-'+i).dataset.pattern||'');let re=new RegExp(p,fl.includes('g')?fl:fl+'g');r=[...v.matchAll(re)].map(x=>x[0]).join('\n')||'No match';break}case'uuid':r=crypto.randomUUID();break;case'timestamp':r=new Date(Number(v)*1000).toString();break;case'dateunix':r=String(Math.floor(new Date(v).getTime()/1000));break;case'hexrgb':{let h=v.replace('#','');if(h.length===3)h=[...h].map(x=>x+x).join('');r=`rgb(${parseInt(h.slice(0,2),16)}, ${parseInt(h.slice(2,4),16)}, ${parseInt(h.slice(4,6),16)})`;break}case'rgbhex':r='#'+v.split(',').map(x=>Math.max(0,Math.min(255,Number(x))).toString(16).padStart(2,'0')).join('').toUpperCase();break;case'csv':case'csvjson':{let a=v.split(/\r?\n/).map(x=>x.split(','));r=op==='csv'?`Rows: ${Math.max(0,a.length-1)}\nColumns: ${(a[0]||[]).length}\nHeaders: ${(a[0]||[]).join(', ')}`:JSON.stringify(a.slice(1).map(row=>Object.fromEntries(a[0].map((k,j)=>[k,row[j]||'']))),null,2);break}case'jsoncsv':{let a=JSON.parse(v);let h=Object.keys(a[0]||{});r=[h.join(','),...a.map(x=>h.map(k=>JSON.stringify(x[k]??'')).join(','))].join('\n');break}case'listjson':r=JSON.stringify(v.split('\n').filter(Boolean),null,2);break;case'keys':{let walk=(o,p='')=>Object.entries(o).flatMap(([k,x])=>[p+k,...(x&&typeof x==='object'?walk(x,p+k+'.'):[])]);r=walk(JSON.parse(v)).join('\n');break}case'bytes':r=`${new Blob([v]).size} bytes`;break;case'base':{let n=parseInt(v);r=`Decimal: ${n}\nBinary: ${n.toString(2)}\nHex: ${n.toString(16).toUpperCase()}\nOctal: ${n.toString(8)}`;break}case'average':r=nums.reduce((a,b)=>a+b,0)/nums.length;break;case'median':{let a=nums.sort((a,b)=>a-b);r=a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;break}case'random':{let [a,b]=v.split('-').map(Number);r=Math.floor(Math.random()*(b-a+1))+a;break}case'percent':{let [a,b]=nums;r=`${a}% of ${b} = ${a*b/100}`;break}case'countdown':{let d=new Date(v)-new Date();r=d<0?'Tanggal sudah lewat':`${Math.floor(d/86400000)} hari ${Math.floor(d%86400000/3600000)} jam lagi`;break}case'clock':r=new Date(Date.now()+Number(v)*3600000).toUTCString();break;case'length':{let m=v.match(/([\d.]+)\s*(m|cm|km|inch)\s*to\s*(m|cm|km|inch)/i);let f={m:1,cm:.01,km:1000,inch:.0254};r=m?`${Number(m[1])*f[m[2].toLowerCase()]/f[m[3].toLowerCase()]} ${m[3]}`:'Format: 150 cm to m';break}case'weight':{let m=v.match(/([\d.]+)\s*(kg|g|lb)\s*to\s*(kg|g|lb)/i),f={kg:1,g:.001,lb:.453592};r=m?`${Number(m[1])*f[m[2].toLowerCase()]/f[m[3].toLowerCase()]} ${m[3]}`:'Format: 2 kg to lb';break}case'temp':{let m=v.match(/(-?[\d.]+)\s*([CFK])\s*to\s*([CFK])/i),n=Number(m?.[1]),c=m?.[2].toUpperCase(),d=m?.[3].toUpperCase(),k=c==='C'?n:c==='F'?(n-32)*5/9:n-273.15,z=d==='C'?k:d==='F'?k*9/5+32:k+273.15;r=m?`${z.toFixed(2)} °${d}`:'Format: 30 C to F';break}case'storage':{let m=v.match(/([\d.]+)\s*(KB|MB|GB)\s*to\s*(KB|MB|GB)/i),f={KB:1,MB:1024,GB:1048576};r=m?`${Number(m[1])*f[m[2].toUpperCase()]/f[m[3].toUpperCase()]} ${m[3]}`:'Format: 1024 MB to GB';break}case'dice':{let m=v.match(/(\d*)d(\d+)/i),n=Math.min(30,Number(m?.[1]||1)),sides=Number(m?.[2]||6),a=Array.from({length:n},()=>1+Math.floor(Math.random()*sides));r=`Rolls: ${a.join(', ')}\nTotal: ${a.reduce((x,y)=>x+y,0)}`;break}case'coin':r=Math.random()<.5?'HEADS':'TAILS';break;case'gradient':r=`background: linear-gradient(${v});`;break;case'ascii':r=v.toUpperCase().split('').join(' ');break;case'palindrome':{let a=v.toLowerCase().replace(/[^a-z0-9]/g,'');r=a===[...a].reverse().join('')?'Palindrome ✓':'Not a palindrome';break}case'vowels':r=(v.match(/[aeiou]/gi)||[]).length;break;case'alpha':r=[...v.toUpperCase()].map(c=>c>='A'&&c<='Z'?c.charCodeAt(0)-64:c).join(' ');break;case'initials':r=v.trim().split(/\s+/).map(x=>x[0]?.toUpperCase()).join('');break;case'shuffle':r=[...v].sort(()=>Math.random()-.5).join('');break;case'repeat':{let [x,n]=v.split('|');r=Array(Math.min(30,Math.max(1,Number(n)||1))).fill(x).join('\n');break}case'wrap':r=v.split('\n').map(x=>`[${x}]`).join('\n');break;case'passphrase':{let w=['river','silver','planet','forest','pixel','coffee','orbit','velvet','comet','breeze','maple','cobalt'];r=Array.from({length:Math.min(8,Math.max(2,Number(v)||4))},()=>w[Math.floor(Math.random()*w.length)]).join('-')+'-'+Math.floor(Math.random()*900+100);break}case'username':r=[v,v+'_x', 'its_'+v, v+'.dev',v+'_labs'].join('\n');break;case'bio':r=`${v} | Building ideas into projects 🚀\nCreator • Learner • Explorer`;break;case'hashtags':r=v.toLowerCase().split(/\s+/).filter(Boolean).map(x=>'#'+x.replace(/[^a-z0-9]/g,'')).join(' ');break;case'lorem':r=Array(Math.min(10,Math.max(1,Number(v)||3))).fill('Lorem ipsum dolor sit amet, consectetur adipiscing elit.').join('\n\n');break;case'email':r=`Subject: ${v}\n\nHello,\n\nI’m writing to share an update about ${v}.\n\nBest regards`;break;default:r='Tool ready.'}
+if(typeof r==='object')r=JSON.stringify(r);outTool(i,r);
+}catch(e){outTool(i,'Input tidak valid: '+e.message)}}
+function runImageOriginal(i){const f=document.getElementById('pgf-'+i)?.files?.[0];if(!f){outTool(i,'Pilih file gambar terlebih dahulu.');return}const op=ORIGINAL_TOOLS[i][5];if(op==='imgbase64'||op==='jpgxml'){if(op==='jpgxml'&&!/jpe?g/i.test(f.type)){outTool(i,'Pilih file JPG/JPEG.');return}const rd=new FileReader();rd.onload=()=>{if(op==='imgbase64')outTool(i,rd.result);else{const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<image name="${escapeHTML(f.name)}" mime="${f.type}" encoding="base64">${rd.result.split(',')[1]}</image>`;const blob=new Blob([xml],{type:'application/xml'});downloadBlob(blob,f.name+'.xml');outTool(i,'XML berhasil dibuat dan disimpan.')}};rd.readAsDataURL(f)}else{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{outTool(i,`Name: ${f.name}\nType: ${f.type}\nSize: ${(f.size/1024).toFixed(1)} KB\nDimensions: ${im.width} × ${im.height}\nRatio: ${(im.width/im.height).toFixed(3)}`);URL.revokeObjectURL(u)};im.src=u}}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const oldRunOriginalTool=runOriginalTool;runOriginalTool=function(i){if(['imageinfo','dimensions','imgbase64','jpgxml'].includes(ORIGINAL_TOOLS[i][5]))return runImageOriginal(i);oldRunOriginalTool(i)};
+function filterPlayground(q){const s=q.toLowerCase();document.querySelectorAll('#pg-custom-grid .pg-tool-card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(s)?'':'none')}
+function filterPGCategory(cat){document.querySelectorAll('#pg-custom-grid .pg-tool-card').forEach(c=>c.style.display=(cat==='all'||c.dataset.cat===cat)?'':'none')}
+
+buildOriginalTools();
 loadTheme();
 init();
 </script>
