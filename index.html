@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ToolzX - V1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#080810;--bg2:#0f0f1a;--bg3:#16162a;--surface:#1a1a2e;--surface2:#22223b;--border:#2a2a4a;--accent:#7c3aed;--accent2:#a855f7;--accent3:#06b6d4;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--gold:#f59e0b;--blue:#3b82f6;--green:#10b981;--red:#ef4444;--radius:16px;--radius-sm:10px;}
+[data-theme="glass"]{--surface:rgba(255,255,255,0.05);--surface2:rgba(255,255,255,0.08);--border:rgba(255,255,255,0.12);}
+[data-theme="liquid"]{--bg:#000510;--accent:#00f5ff;--accent2:#0080ff;--surface:#050520;--border:#001a4d;}
+[data-theme="fire"]{--bg:#0a0500;--accent:#ff6b00;--accent2:#ff9500;--surface:#150a00;--border:#3a1a00;}
+[data-theme="nature"]{--bg:#020a04;--accent:#22c55e;--accent2:#86efac;--surface:#071a0a;--border:#0f3a1a;}
+[data-theme="rose"]{--bg:#0a0208;--accent:#f43f5e;--accent2:#fb7185;--surface:#1a0510;--border:#3a0a20;}
+[data-theme="gold"]{--bg:#080600;--accent:#eab308;--accent2:#fde047;--surface:#18140a;--border:#3a2e00;}
+[data-theme="ice"]{--bg:#020810;--accent:#38bdf8;--accent2:#bae6fd;--surface:#061020;--border:#0c2040;}
+[data-theme="synthwave"]{--bg:#0d001a;--accent:#ff00ff;--accent2:#00ffff;--surface:#1a0033;--border:#330066;}
+[data-theme="matrix"]{--bg:#000500;--accent:#00ff41;--accent2:#00cc33;--surface:#001a00;--border:#003300;--text:#00ff41;--text2:#00aa2b;}
+[data-theme="aurora"]{--bg:#010812;--accent:#8b5cf6;--accent2:#06b6d4;--surface:#060f20;--border:#0f1f40;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px;}
+.page{display:none;min-height:100vh;}.page.active{display:flex;flex-direction:column;}
+/* LOADING */
+#page-loading{align-items:center;justify-content:center;gap:20px;}
+.spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-logo{font-size:48px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+/* WELCOME */
+#page-welcome{align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25;animation:float 7s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:var(--accent);top:-150px;left:-150px;}
+.orb2{width:400px;height:400px;background:var(--accent3);bottom:-100px;right:-100px;animation-delay:3.5s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-30px);}}
+.welcome-content{text-align:center;z-index:2;padding:40px 24px;}
+.logo-big{font-size:80px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-3px;line-height:1;}
+.logo-version{font-size:13px;color:var(--text3);font-family:'JetBrains Mono',monospace;letter-spacing:3px;margin-top:6px;}
+.welcome-desc{font-size:17px;color:var(--text2);margin:28px 0 44px;max-width:380px;line-height:1.65;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:16px 52px;border-radius:50px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:.3s;position:relative;overflow:hidden;box-shadow:0 0 40px var(--accent)40;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 60px var(--accent)60;}
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px;width:100%;max-width:480px;}
+#page-survey,#page-login,#page-name{align-items:center;justify-content:center;padding:40px 20px;}
+.card-title{font-size:24px;font-weight:700;margin-bottom:6px;}
+.card-sub{color:var(--text2);font-size:14px;margin-bottom:28px;}
+.progress-bar{height:3px;background:var(--border);border-radius:3px;margin-bottom:28px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:.5s;}
+/* SURVEY */
+.survey-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;}
+.survey-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:13px;border-radius:var(--radius-sm);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:500;transition:.2s;}
+.survey-btn.selected{background:linear-gradient(135deg,var(--accent)20,var(--accent2)20);border-color:var(--accent);color:var(--accent2);}
+.survey-btn:hover{border-color:var(--accent)44;}
+.other-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:var(--radius-sm);font-family:'Space Grotesk',sans-serif;font-size:14px;margin-bottom:16px;display:none;}
+.other-input.show{display:block;}
+.other-input:focus{outline:none;border-color:var(--accent);}
+/* LOGIN */
+.oauth-btn{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:14px 20px;border-radius:var(--radius-sm);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:500;display:flex;align-items:center;gap:12px;margin-bottom:12px;transition:.2s;}
+.oauth-btn:hover{border-color:var(--accent);background:var(--surface);}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--text3);font-size:13px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.input-field{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:var(--radius-sm);font-family:'Space Grotesk',sans-serif;font-size:14px;margin-bottom:12px;transition:.2s;}
+.input-field:focus{outline:none;border-color:var(--accent);}
+.bot-check{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.2s;}
+.bot-check:hover{border-color:var(--accent)44;}
+.bot-check-box{width:22px;height:22px;border:2px solid var(--border);border-radius:6px;transition:.2s;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.bot-check.verified .bot-check-box{background:var(--green);border-color:var(--green);color:#fff;}
+/* MAIN */
+#page-main{flex-direction:row;}
+.sidebar{width:252px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:100vh;position:fixed;left:0;top:0;z-index:100;transition:.3s;}
+.sidebar-logo{padding:22px 18px;border-bottom:1px solid var(--border);}
+.sidebar-logo-text{font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sidebar-logo-ver{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.sidebar-nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.nav-section{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:1.5px;padding:8px 10px 4px;font-family:'JetBrains Mono',monospace;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-size:14px;font-weight:500;transition:.2s;margin-bottom:2px;}
+.nav-item:hover{background:var(--surface);color:var(--text);}
+.nav-item.active{background:linear-gradient(135deg,var(--accent)18,var(--accent2)18);color:var(--accent2);border:1px solid var(--accent)28;}
+.nav-item .icon{font-size:16px;width:20px;text-align:center;}
+.main-content{margin-left:252px;flex:1;min-height:100vh;transition:.3s;}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 22px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.menu-toggle{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:8px;border-radius:8px;transition:.2s;}
+.menu-toggle:hover{background:var(--surface);color:var(--text);}
+.page-title{font-size:17px;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.theme-btn{background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:7px 13px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-family:'Space Grotesk',sans-serif;transition:.2s;}
+.theme-btn:hover{border-color:var(--accent);}
+.profile-chip{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:5px 12px 5px 5px;border-radius:50px;cursor:pointer;transition:.2s;}
+.profile-chip:hover{border-color:var(--accent);}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;overflow:hidden;flex-shrink:0;}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+.content-area{padding:22px;}
+.section-title{font-size:20px;font-weight:700;margin-bottom:4px;}
+.section-sub{color:var(--text2);font-size:13px;margin-bottom:22px;}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:28px;}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:.25s;position:relative;overflow:hidden;}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 32px var(--accent)18;}
+.tool-icon{font-size:30px;margin-bottom:10px;}
+.tool-name{font-size:14px;font-weight:600;margin-bottom:4px;}
+.tool-desc{font-size:12px;color:var(--text2);}
+.tool-badge{position:absolute;top:10px;right:10px;background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:50px;font-weight:600;}
+.modal-overlay{position:fixed;inset:0;background:#00000090;backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:520px;max-height:88vh;overflow-y:auto;}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1;}
+.modal-title{font-size:17px;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;}
+.modal-body{padding:22px;}
+.theme-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.theme-dot{width:100%;aspect-ratio:1;border-radius:12px;cursor:pointer;border:3px solid transparent;transition:.2s;position:relative;}
+.theme-dot.active{border-color:#fff;box-shadow:0 0 16px #ffffff44;}
+.theme-dot span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;white-space:nowrap;color:var(--text3);}
+.tool-output{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all;min-height:48px;white-space:pre-wrap;}
+.copy-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:7px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-family:'Space Grotesk',sans-serif;transition:.2s;margin-top:8px;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:10px 18px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:600;font-family:'Space Grotesk',sans-serif;transition:.2s;}
+.btn-sm:hover{opacity:.85;transform:translateY(-1px);}
+.btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 18px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:500;font-family:'Space Grotesk',sans-serif;transition:.2s;}
+.btn-ghost:hover{border-color:var(--accent);}
+.input-row{display:flex;gap:8px;margin-bottom:12px;}
+.input-row .input-field{margin-bottom:0;}
+.play-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.play-title{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.playground-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.user-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px;}
+.role-badge{font-size:11px;padding:3px 10px;border-radius:50px;font-weight:600;}
+.role-owner{background:var(--gold)20;color:var(--gold);border:1px solid var(--gold)40;}
+.role-admin{background:var(--blue)20;color:var(--blue);border:1px solid var(--blue)40;}
+.role-member{background:var(--surface);color:var(--text2);border:1px solid var(--border);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);padding:12px 18px;border-radius:var(--radius-sm);font-size:14px;z-index:999;transform:translateY(100px);opacity:0;transition:.3s;max-width:280px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:var(--green);color:var(--green);}
+.toast.error{border-color:var(--red);color:var(--red);}
+.profile-cover{height:110px;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));border-radius:var(--radius);margin-bottom:-38px;}
+.profile-avatar-big{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:4px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;margin-left:22px;overflow:hidden;}
+.profile-avatar-big img{width:100%;height:100%;object-fit:cover;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeIn .35s ease;}
+@media(max-width:768px){.sidebar{transform:translateX(-260px);}.sidebar.open{transform:translateX(0);}.main-content{margin-left:0;}.playground-grid{grid-template-columns:1fr;}.tool-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="page-loading" class="page active">
+  <div class="load-logo">ToolzX</div>
+  <div class="spinner"></div>
+  <div style="color:var(--text3);font-size:13px;font-family:'JetBrains Mono',monospace">V1.0 — Initializing...</div>
+</div>
+
+<!-- WELCOME -->
+<div id="page-welcome" class="page">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="welcome-content fade-in">
+    <div class="logo-big">ToolzX</div>
+    <div class="logo-version">V1.0 — THE ULTIMATE TOOLKIT</div>
+    <div class="welcome-desc">43 powerful tools, 10 beautiful themes, and enterprise-grade security. All in one place.</div>
+    <button class="btn-primary" onclick="goTo('survey')">Get Started →</button>
+  </div>
+</div>
+
+<!-- SURVEY -->
+<div id="page-survey" class="page">
+  <div class="card fade-in">
+    <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+    <div class="card-title">Where did you hear about us?</div>
+    <div class="card-sub">Pick 1–3 options</div>
+    <div class="survey-grid">
+      <button class="survey-btn" onclick="toggleSurvey(this,'TikTok')">🎵 TikTok</button>
+      <button class="survey-btn" onclick="toggleSurvey(this,'YouTube')">▶️ YouTube</button>
+      <button class="survey-btn" onclick="toggleSurvey(this,'Instagram')">📸 Instagram</button>
+      <button class="survey-btn" onclick="toggleSurvey(this,'Facebook')">👥 Facebook</button>
+      <button class="survey-btn" onclick="toggleSurvey(this,'X/Twitter')">𝕏 X/Twitter</button>
+      <button class="survey-btn" onclick="toggleSurvey(this,'Other',true)">💬 Other</button>
+    </div>
+    <input type="text" class="other-input" id="other-input" placeholder="Tell us where...">
+    <button class="btn-primary" style="width:100%" onclick="submitSurvey()">Continue →</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="page-login" class="page">
+  <div class="card fade-in">
+    <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+    <div class="card-title">Welcome to ToolzX</div>
+    <div class="card-sub">Sign in to continue</div>
+    <button class="oauth-btn" onclick="loginGitHub()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      Continue with GitHub
+    </button>
+    <div class="divider">or use email</div>
+    <input type="email" class="input-field" id="login-email" placeholder="Email address">
+    <input type="password" class="input-field" id="login-pass" placeholder="Password">
+    <div class="bot-check" id="bot-check" onclick="verifyHuman()">
+      <div class="bot-check-box" id="bot-box"></div>
+      <div style="font-size:14px;color:var(--text2)">I'm not a robot</div>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="loginEmail()">Sign In →</button>
+    <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--text3)">No account? <span style="color:var(--accent);cursor:pointer" onclick="registerEmail()">Sign up free</span></div>
+  </div>
+</div>
+
+<!-- NAME -->
+<div id="page-name" class="page">
+  <div class="card fade-in">
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div style="font-size:52px;text-align:center;margin-bottom:14px">👋</div>
+    <div class="card-title" style="text-align:center">What should we call you?</div>
+    <div class="card-sub" style="text-align:center;margin-bottom:22px">Your display name on ToolzX</div>
+    <input type="text" class="input-field" id="username-input" placeholder="Enter your name..." maxlength="30">
+    <button class="btn-primary" style="width:100%;margin-top:8px" onclick="saveName()">Enter ToolzX ✦</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="page-main" class="page">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">ToolzX</div>
+      <div class="sidebar-logo-ver">V1.0 — ULTIMATE TOOLKIT</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">MAIN</div>
+      <div class="nav-item active" onclick="showSection('home',this)"><span class="icon">🏠</span>Home</div>
+      <div class="nav-item" onclick="showSection('downloader',this)"><span class="icon">⬇️</span>Downloader</div>
+      <div class="nav-item" onclick="showSection('generators',this)"><span class="icon">⚡</span>Generators</div>
+      <div class="nav-item" onclick="showSection('converters',this)"><span class="icon">🔄</span>Converters</div>
+      <div class="nav-item" onclick="showSection('security',this)"><span class="icon">🔒</span>Security Tools</div>
+      <div class="nav-section">CREATIVE</div>
+      <div class="nav-item" onclick="showSection('design',this)"><span class="icon">🎨</span>Design Tools</div>
+      <div class="nav-item" onclick="showSection('text',this)"><span class="icon">📝</span>Text Tools</div>
+      <div class="nav-item" onclick="showSection('calculator',this)"><span class="icon">🧮</span>Calculators</div>
+      <div class="nav-section">PLAYGROUND</div>
+      <div class="nav-item" onclick="showSection('playground',this)"><span class="icon">🎮</span>Playground</div>
+      <div class="nav-item" id="admin-nav" onclick="showSection('admin',this)" style="display:none"><span class="icon">⚙️</span>Admin Panel</div>
+      <div class="nav-section">ACCOUNT</div>
+      <div class="nav-item" onclick="showSection('profile',this)"><span class="icon">👤</span>Profile</div>
+      <div class="nav-item" onclick="showThemePicker()"><span class="icon">🎨</span>Themes</div>
+      <div class="nav-item" onclick="confirmSignOut()" style="color:var(--red)"><span class="icon">🚪</span>Sign Out</div>
+    </div>
+  </div>
+  <div class="main-content" id="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="topbar-title">Home</div>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-btn" onclick="showThemePicker()">🎨 Theme</button>
+        <div class="profile-chip" onclick="showSection('profile',null)">
+          <div class="avatar" id="topbar-avatar">?</div>
+          <span id="topbar-name" style="font-size:13px;font-weight:600">User</span>
+          <span id="topbar-badge" style="font-size:12px"></span>
+        </div>
+      </div>
+    </div>
+    <div class="content-area">
+      <!-- HOME -->
+      <div id="section-home" class="fade-in">
+        <div class="section-title">Welcome back, <span id="home-username">User</span> ✦</div>
+        <div class="section-sub">What do you want to build today?</div>
+        <div class="tool-grid">
+          <div class="tool-card" onclick="showSection('downloader',null)"><div class="tool-icon">📥</div><div class="tool-name">Video Downloader</div><div class="tool-desc">No watermark downloads</div><div class="tool-badge">HOT</div></div>
+          <div class="tool-card" onclick="showSection('downloader',null)"><div class="tool-icon">🎵</div><div class="tool-name">Audio Downloader</div><div class="tool-desc">Extract audio from URLs</div></div>
+          <div class="tool-card" onclick="showSection('generators',null)"><div class="tool-icon">📱</div><div class="tool-name">QR Generator</div><div class="tool-desc">Custom QR codes instantly</div></div>
+          <div class="tool-card" onclick="showSection('generators',null)"><div class="tool-icon">🔑</div><div class="tool-name">Password Gen</div><div class="tool-desc">Ultra-secure passwords</div><div class="tool-badge">NEW</div></div>
+          <div class="tool-card" onclick="showSection('design',null)"><div class="tool-icon">🎨</div><div class="tool-name">Color Tools</div><div class="tool-desc">Pick, convert & explore colors</div></div>
+          <div class="tool-card" onclick="showSection('security',null)"><div class="tool-icon">🔒</div><div class="tool-name">Encrypt Text</div><div class="tool-desc">Secure your data</div></div>
+          <div class="tool-card" onclick="showSection('calculator',null)"><div class="tool-icon">🧮</div><div class="tool-name">Calculators</div><div class="tool-desc">BMI, Age, Loan & more</div></div>
+          <div class="tool-card" onclick="showSection('playground',null)"><div class="tool-icon">🎮</div><div class="tool-name">Playground</div><div class="tool-desc">Fun tools & mini games</div></div>
+        </div>
+      </div>
+      <!-- DOWNLOADER -->
+      <div id="section-downloader" class="fade-in" style="display:none">
+        <div class="section-title">⬇️ Downloader</div>
+        <div class="section-sub">Download videos & audio from popular platforms</div>
+        <div style="display:flex;gap:8px;margin-bottom:18px">
+          <button class="btn-sm" id="tab-video" onclick="switchDLTab('video')">📹 Video</button>
+          <button class="btn-ghost" id="tab-audio" onclick="switchDLTab('audio')">🎵 Audio</button>
+        </div>
+        <div id="dl-video" class="play-card">
+          <div class="play-title">📹 Video Downloader (No Watermark)</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Supports: TikTok, Instagram, YouTube, Twitter/X, Facebook</div>
+          <div class="input-row"><input type="url" class="input-field" id="video-url" placeholder="Paste video URL..."><button class="btn-sm" onclick="downloadVideo()">Download</button></div>
+          <div class="tool-output" id="video-out" style="display:none"></div>
+          <div style="font-size:12px;color:var(--text3);margin-top:8px">⚠️ For personal use only. Respect copyright.</div>
+        </div>
+        <div id="dl-audio" class="play-card" style="display:none">
+          <div class="play-title">🎵 Audio Extractor</div>
+          <div class="input-row"><input type="url" class="input-field" id="audio-url" placeholder="Paste URL..."><button class="btn-sm" onclick="downloadAudio()">Extract</button></div>
+          <div class="tool-output" id="audio-out" style="display:none"></div>
+        </div>
+      </div>
+      <!-- GENERATORS -->
+      <div id="section-generators" class="fade-in" style="display:none">
+        <div class="section-title">⚡ Generators</div>
+        <div class="section-sub">Generate anything you need instantly</div>
+        <div class="playground-grid">
+          <div class="play-card"><div class="play-title">🔑 Password Generator</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+              <label style="font-size:13px;display:flex;align-items:center;gap:5px"><input type="checkbox" id="pw-upper" checked> Upper</label>
+              <label style="font-size:13px;display:flex;align-items:center;gap:5px"><input type="checkbox" id="pw-lower" checked> Lower</label>
+              <label style="font-size:13px;display:flex;align-items:center;gap:5px"><input type="checkbox" id="pw-num" checked> Numbers</label>
+              <label style="font-size:13px;display:flex;align-items:center;gap:5px"><input type="checkbox" id="pw-sym" checked> Symbols</label>
+            </div>
+            <input type="range" min="8" max="64" value="20" id="pw-len" style="width:100%;margin-bottom:6px" oninput="document.getElementById('pw-lv').textContent=this.value">
+            <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Length: <span id="pw-lv">20</span></div>
+            <button class="btn-sm" onclick="genPassword()">Generate</button>
+            <div class="tool-output" id="pw-out"></div>
+            <button class="copy-btn" onclick="copyEl('pw-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">📱 QR Code Generator</div>
+            <input type="text" class="input-field" id="qr-in" placeholder="Text or URL...">
+            <button class="btn-sm" onclick="genQR()">Generate QR</button>
+            <div id="qr-out" style="margin-top:14px;text-align:center"></div>
+          </div>
+          <div class="play-card"><div class="play-title">🆔 UUID Generator</div>
+            <button class="btn-sm" onclick="genUUID()">Generate UUID</button>
+            <div class="tool-output" id="uuid-out"></div>
+            <button class="copy-btn" onclick="copyEl('uuid-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">🔢 Random Number</div>
+            <div class="input-row"><input type="number" class="input-field" id="rng-min" value="1" placeholder="Min"><input type="number" class="input-field" id="rng-max" value="100" placeholder="Max"></div>
+            <button class="btn-sm" onclick="genRandom()">Generate</button>
+            <div class="tool-output" id="rng-out" style="font-size:52px;text-align:center;padding:16px"></div>
+          </div>
+          <div class="play-card"><div class="play-title">📄 Lorem Ipsum</div>
+            <select class="input-field" id="lorem-type"><option value="words">Words</option><option value="sentences">Sentences</option><option value="paragraphs">Paragraphs</option></select>
+            <input type="number" class="input-field" id="lorem-n" value="50">
+            <button class="btn-sm" onclick="genLorem()">Generate</button>
+            <div class="tool-output" id="lorem-out" style="max-height:120px;overflow-y:auto"></div>
+            <button class="copy-btn" onclick="copyEl('lorem-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">🎲 Dice Roller</div>
+            <select class="input-field" id="dice-type"><option value="6">D6</option><option value="4">D4</option><option value="8">D8</option><option value="10">D10</option><option value="12">D12</option><option value="20">D20</option><option value="100">D100</option></select>
+            <input type="number" class="input-field" id="dice-n" value="1" min="1" max="10" placeholder="Dice count">
+            <button class="btn-sm" onclick="rollDice()">🎲 Roll!</button>
+            <div class="tool-output" id="dice-out" style="text-align:center;font-size:36px"></div>
+          </div>
+        </div>
+      </div>
+      <!-- CONVERTERS -->
+      <div id="section-converters" class="fade-in" style="display:none">
+        <div class="section-title">🔄 Converters</div>
+        <div class="section-sub">Convert between formats instantly</div>
+        <div class="playground-grid">
+          <div class="play-card"><div class="play-title">🔡 Base64</div>
+            <textarea class="input-field" id="b64-in" rows="3" placeholder="Enter text..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" onclick="encB64()">Encode</button><button class="btn-ghost" onclick="decB64()">Decode</button></div>
+            <div class="tool-output" id="b64-out"></div>
+            <button class="copy-btn" onclick="copyEl('b64-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">🌐 URL Encoder</div>
+            <textarea class="input-field" id="url-in" rows="3" placeholder="Enter URL..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" onclick="encURL()">Encode</button><button class="btn-ghost" onclick="decURL()">Decode</button></div>
+            <div class="tool-output" id="url-out"></div>
+            <button class="copy-btn" onclick="copyEl('url-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">📊 JSON Formatter</div>
+            <textarea class="input-field" id="json-in" rows="4" placeholder='{"key":"value"}'></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" onclick="fmtJSON()">Format</button><button class="btn-ghost" onclick="minJSON()">Minify</button></div>
+            <div class="tool-output" id="json-out" style="max-height:160px;overflow-y:auto"></div>
+          </div>
+          <div class="play-card"><div class="play-title">🔢 Binary/Hex Converter</div>
+            <input class="input-field" id="bin-in" placeholder="Decimal number...">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn-sm" onclick="toBin()">→ Binary</button><button class="btn-ghost" onclick="toHex()">→ Hex</button><button class="btn-ghost" onclick="toOct()">→ Octal</button></div>
+            <div class="tool-output" id="bin-out"></div>
+          </div>
+          <div class="play-card"><div class="play-title">🌡️ Unit Converter</div>
+            <select class="input-field" id="unit-type" onchange="updateUnits()"><option value="temp">Temperature</option><option value="length">Length</option><option value="weight">Weight</option><option value="data">Data Size</option></select>
+            <div class="input-row"><input type="number" class="input-field" id="unit-val" placeholder="Value"><select class="input-field" id="unit-from"></select></div>
+            <select class="input-field" id="unit-to"></select>
+            <button class="btn-sm" style="margin-top:8px" onclick="convUnit()">Convert</button>
+            <div class="tool-output" id="unit-out"></div>
+          </div>
+          <div class="play-card"><div class="play-title">🕰️ Timezone Converter</div>
+            <input type="datetime-local" class="input-field" id="tz-time">
+            <select class="input-field" id="tz-from"><option value="Asia/Jakarta">WIB Jakarta</option><option value="Asia/Makassar">WITA Makassar</option><option value="UTC">UTC</option><option value="America/New_York">EST New York</option><option value="Europe/London">GMT London</option><option value="Asia/Tokyo">JST Tokyo</option></select>
+            <select class="input-field" id="tz-to"><option value="UTC">UTC</option><option value="America/New_York">EST New York</option><option value="Europe/London">GMT London</option><option value="Asia/Tokyo">JST Tokyo</option><option value="Asia/Jakarta">WIB Jakarta</option></select>
+            <button class="btn-sm" style="margin-top:8px" onclick="convTZ()">Convert</button>
+            <div class="tool-output" id="tz-out"></div>
+          </div>
+        </div>
+      </div>
+      <!-- SECURITY -->
+      <div id="section-security" class="fade-in" style="display:none">
+        <div class="section-title">🔒 Security Tools</div>
+        <div class="section-sub">Encrypt, hash & protect your data</div>
+        <div class="playground-grid">
+          <div class="play-card"><div class="play-title">🔐 Text Encrypt/Decrypt</div>
+            <textarea class="input-field" id="enc-text" rows="3" placeholder="Enter text..."></textarea>
+            <input type="password" class="input-field" id="enc-key" placeholder="Secret key...">
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" onclick="encText()">🔒 Encrypt</button><button class="btn-ghost" onclick="decText()">🔓 Decrypt</button></div>
+            <div class="tool-output" id="enc-out"></div>
+            <button class="copy-btn" onclick="copyEl('enc-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">🏷️ Hash Generator</div>
+            <input class="input-field" id="hash-in" placeholder="Text to hash...">
+            <button class="btn-sm" onclick="genHash()">Generate</button>
+            <div class="tool-output" id="hash-out" style="font-size:11px"></div>
+          </div>
+          <div class="play-card"><div class="play-title">💪 Password Strength</div>
+            <input type="password" class="input-field" id="pw-ck" placeholder="Enter password..." oninput="checkPwStrength()">
+            <div style="height:6px;background:var(--border);border-radius:6px;margin:8px 0;overflow:hidden"><div id="pw-str-fill" style="height:100%;width:0;border-radius:6px;transition:.3s"></div></div>
+            <div id="pw-str-txt" style="font-size:13px;color:var(--text2)"></div>
+          </div>
+          <div class="play-card"><div class="play-title">🌐 URL Safety Check</div>
+            <input class="input-field" id="url-safe" placeholder="Paste URL to check...">
+            <button class="btn-sm" onclick="checkURL()">Check</button>
+            <div class="tool-output" id="url-safe-out"></div>
+          </div>
+        </div>
+      </div>
+      <!-- DESIGN -->
+      <div id="section-design" class="fade-in" style="display:none">
+        <div class="section-title">🎨 Design Tools</div>
+        <div class="section-sub">Colors, gradients & visual utilities</div>
+        <div class="playground-grid">
+          <div class="play-card"><div class="play-title">🌈 Color Converter</div>
+            <input type="color" id="color-pick" value="#7c3aed" style="width:100%;height:60px;border:none;border-radius:8px;cursor:pointer;margin-bottom:10px" oninput="convColor()">
+            <div class="tool-output" id="color-out" style="font-size:12px"></div>
+            <button class="copy-btn" onclick="copyEl('color-out')">📋 Copy HEX</button>
+          </div>
+          <div class="play-card"><div class="play-title">🌅 Gradient Generator</div>
+            <div class="input-row"><input type="color" id="grad-c1" value="#7c3aed" style="flex:1;height:44px;border:none;border-radius:8px"><input type="color" id="grad-c2" value="#06b6d4" style="flex:1;height:44px;border:none;border-radius:8px"></div>
+            <select class="input-field" id="grad-dir"><option value="to right">→ Right</option><option value="to bottom">↓ Down</option><option value="135deg">↘ Diagonal</option></select>
+            <button class="btn-sm" onclick="genGradient()">Generate</button>
+            <div id="grad-preview" style="height:70px;border-radius:10px;margin-top:10px"></div>
+            <div class="tool-output" id="grad-out" style="font-size:12px"></div>
+            <button class="copy-btn" onclick="copyEl('grad-out')">📋 Copy CSS</button>
+          </div>
+          <div class="play-card"><div class="play-title">📦 Box Shadow</div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:6px">X: <input type="range" id="sh-x" min="-50" max="50" value="0" oninput="updShadow()"> <span id="sh-xv">0</span>px</div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Y: <input type="range" id="sh-y" min="-50" max="50" value="10" oninput="updShadow()"> <span id="sh-yv">10</span>px</div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Blur: <input type="range" id="sh-b" min="0" max="100" value="30" oninput="updShadow()"> <span id="sh-bv">30</span>px</div>
+            <input type="color" id="sh-color" value="#7c3aed" style="width:100%;height:38px;border:none;border-radius:8px;margin-bottom:8px" oninput="updShadow()">
+            <div id="sh-prev" style="height:70px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text2)">Preview</div>
+            <div class="tool-output" id="sh-out" style="font-size:12px;margin-top:8px"></div>
+            <button class="copy-btn" onclick="copyEl('sh-out')">📋 Copy CSS</button>
+          </div>
+          <div class="play-card"><div class="play-title">🎨 Palette Generator</div>
+            <input type="color" id="pal-base" value="#7c3aed" style="width:100%;height:50px;border:none;border-radius:8px;margin-bottom:10px">
+            <button class="btn-sm" onclick="genPalette()">Generate</button>
+            <div id="pal-out" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+      <!-- TEXT -->
+      <div id="section-text" class="fade-in" style="display:none">
+        <div class="section-title">📝 Text Tools</div>
+        <div class="section-sub">Transform & analyze your text</div>
+        <div class="playground-grid">
+          <div class="play-card"><div class="play-title">📊 Word Counter</div>
+            <textarea class="input-field" id="wc-in" rows="5" placeholder="Paste text here..." oninput="countWords()"></textarea>
+            <div id="wc-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"></div>
+          </div>
+          <div class="play-card"><div class="play-title">🔤 Case Converter</div>
+            <textarea class="input-field" id="case-in" rows="3" placeholder="Enter text..."></textarea>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+              <button class="btn-sm" onclick="convCase('upper')" style="font-size:11px;padding:6px 10px">UPPER</button>
+              <button class="btn-sm" onclick="convCase('lower')" style="font-size:11px;padding:6px 10px">lower</button>
+              <button class="btn-sm" onclick="convCase('title')" style="font-size:11px;padding:6px 10px">Title</button>
+              <button class="btn-sm" onclick="convCase('camel')" style="font-size:11px;padding:6px 10px">camelCase</button>
+              <button class="btn-sm" onclick="convCase('snake')" style="font-size:11px;padding:6px 10px">snake_case</button>
+              <button class="btn-sm" onclick="convCase('kebab')" style="font-size:11px;padding:6px 10px">kebab-case</button>
+            </div>
+            <div class="tool-output" id="case-out"></div>
+            <button class="copy-btn" onclick="copyEl('case-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">🔍 Text Diff</div>
+            <textarea class="input-field" id="diff-a" rows="3" placeholder="Original..."></textarea>
+            <textarea class="input-field" id="diff-b" rows="3" placeholder="Modified..."></textarea>
+            <button class="btn-sm" onclick="checkDiff()">Compare</button>
+            <div id="diff-out" style="margin-top:10px;font-size:13px"></div>
+          </div>
+          <div class="play-card"><div class="play-title">🐌 Slug Generator</div>
+            <input class="input-field" id="slug-in" placeholder="Enter title...">
+            <button class="btn-sm" onclick="genSlug()">Generate</button>
+            <div class="tool-output" id="slug-out"></div>
+            <button class="copy-btn" onclick="copyEl('slug-out')">📋 Copy</button>
+          </div>
+          <div class="play-card"><div class="play-title">🔄 Text Reverser</div>
+            <input class="input-field" id="rev-in" placeholder="Text to reverse...">
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" onclick="revText('chars')">Chars</button><button class="btn-ghost" onclick="revText('words')">Words</button></div>
+            <div class="tool-output" id="rev-out"></div>
+          </div>
+          <div class="play-card"><div class="play-title">📡 Morse Code</div>
+            <input class="input-field" id="morse-in" placeholder="Text or morse...">
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" onclick="toMorse()">→ Morse</button><button class="btn-ghost" onclick="fromMorse()">→ Text</button></div>
+            <div class="tool-output" id="morse-out"></div>
+          </div>
+        </div>
+      </div>
+      <!-- CALCULATOR -->
+      <div id="section-calculator" class="fade-in" style="display:none">
+        <div class="section-title">🧮 Calculators</div>
+        <div class="section-sub">Smart calculators for everyday needs</div>
+        <div class="playground-grid">
+          <div class="play-card"><div class="play-title">💪 BMI Calculator</div>
+            <input type="number" class="input-field" id="bmi-w" placeholder="Weight (kg)">
+            <input type="number" class="input-field" id="bmi-h" placeholder="Height (cm)">
+            <button class="btn-sm" onclick="calcBMI()">Calculate</button>
+            <div class="tool-output" id="bmi-out"></div>
+          </div>
+          <div class="play-card"><div class="play-title">📅 Age Calculator</div>
+            <input type="date" class="input-field" id="age-dob">
+            <button class="btn-sm" onclick="calcAge()">Calculate</button>
+            <div class="tool-output" id="age-out"></div>
+          </div>
+          <div class="play-card"><div class="play-title">💰 Loan Calculator</div>
+            <input type="number" class="input-field" id="loan-amt" placeholder="Amount (Rp)">
+            <input type="number" class="input-field" id="loan-rate" placeholder="Interest rate (%)">
+            <input type="number" class="input-field" id="loan-term" placeholder="Term (months)">
+            <button class="btn-sm" onclick="calcLoan()">Calculate</button>
+            <div class="tool-output" id="loan-out" style="font-size:13px"></div>
+          </div>
+          <div class="play-card"><div class="play-title">📅 Date Difference</div>
+            <input type="date" class="input-field" id="date-a">
+            <input type="date" class="input-field" id="date-b">
+            <button class="btn-sm" onclick="calcDate()">Calculate</button>
+            <div class="tool-output" id="date-out"></div>
+          </div>
+          <div class="play-card"><div class="play-title">💹 Percentage</div>
+            <select class="input-field" id="pct-type"><option value="of">X% of Y</option><option value="change">% Change X→Y</option><option value="is">X is ?% of Y</option></select>
+            <div class="input-row"><input type="number" class="input-field" id="pct-x" placeholder="X"><input type="number" class="input-field" id="pct-y" placeholder="Y"></div>
+            <button class="btn-sm" onclick="calcPct()">Calculate</button>
+            <div class="tool-output" id="pct-out"></div>
+          </div>
+          <div class="play-card"><div class="play-title">⏱️ Pomodoro Timer</div>
+            <div id="pom-disp" style="font-size:52px;font-family:'JetBrains Mono',monospace;text-align:center;padding:16px;color:var(--accent)">25:00</div>
+            <div style="display:flex;gap:8px;justify-content:center">
+              <button class="btn-sm" onclick="startPom()">▶️</button>
+              <button class="btn-ghost" onclick="pausePom()">⏸</button>
+              <button class="btn-ghost" onclick="resetPom()">🔄</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- PLAYGROUND -->
+      <div id="section-playground" class="fade-in" style="display:none">
+        <div class="section-title">🎮 Playground</div>
+        <div class="section-sub">Fun tools, games & experiments</div>
+        <div class="playground-grid">
+          <div class="play-card"><div class="play-title">🪙 Coin Flipper</div>
+            <div id="coin" style="font-size:80px;text-align:center;padding:14px;cursor:pointer;transition:.4s" onclick="flipCoin()">🪙</div>
+            <button class="btn-sm" style="width:100%" onclick="flipCoin()">Flip!</button>
+            <div class="tool-output" id="coin-out" style="text-align:center"></div>
+          </div>
+          <div class="play-card"><div class="play-title">✂️ Rock Paper Scissors</div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px">
+              <button style="font-size:34px;background:none;border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.2s" onclick="playRPS('rock')" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">🪨</button>
+              <button style="font-size:34px;background:none;border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.2s" onclick="playRPS('paper')" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">📄</button>
+              <button style="font-size:34px;background:none;border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.2s" onclick="playRPS('scissors')" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">✂️</button>
+            </div>
+            <div id="rps-out" style="text-align:center;font-size:14px"></div>
+          </div>
+          <div class="play-card"><div class="play-title">⌨️ Typing Speed Test</div>
+            <div id="type-txt" style="font-size:13px;line-height:1.8;color:var(--text2);background:var(--surface2);padding:12px;border-radius:8px;margin-bottom:10px"></div>
+            <input type="text" class="input-field" id="type-in" placeholder="Start typing..." oninput="checkTyping()" disabled>
+            <div id="type-stats" style="font-size:13px;color:var(--text2);margin-top:6px"></div>
+            <button class="btn-sm" onclick="startTyping()" style="margin-top:8px">Start</button>
+          </div>
+          <div class="play-card"><div class="play-title">🔢 Number Guessing</div>
+            <div id="guess-hint" style="font-size:13px;color:var(--text2);margin-bottom:10px">I'm thinking 1-100...</div>
+            <div class="input-row"><input type="number" class="input-field" id="guess-in" min="1" max="100" placeholder="Your guess..."><button class="btn-sm" onclick="makeGuess()">Guess</button></div>
+            <div id="guess-out" style="font-size:14px;margin-top:8px"></div>
+            <button class="btn-ghost" onclick="newGuess()" style="margin-top:8px">New Game</button>
+          </div>
+          <div class="play-card"><div class="play-title">🎯 Tic Tac Toe</div>
+            <div id="ttt-board" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:10px"></div>
+            <div id="ttt-status" style="font-size:13px;text-align:center;margin-bottom:8px">Your turn (X)</div>
+            <button class="btn-sm" onclick="resetTTT()" style="width:100%">New Game</button>
+          </div>
+          <div class="play-card"><div class="play-title">🎨 Drawing Canvas</div>
+            <canvas id="draw-cv" width="300" height="180" style="background:#fff;border-radius:8px;cursor:crosshair;width:100%;touch-action:none"></canvas>
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+              <input type="color" id="draw-color" value="#7c3aed" style="width:38px;height:34px;border:none;border-radius:6px">
+              <input type="range" id="draw-sz" min="1" max="20" value="4" style="flex:1">
+              <button class="btn-ghost" onclick="clearCanvas()" style="padding:7px 12px">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ADMIN -->
+      <div id="section-admin" class="fade-in" style="display:none">
+        <div class="section-title">⚙️ Admin Panel</div>
+        <div class="section-sub">Manage users & roles</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:14px">
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px">👥 Users</div>
+          <div id="user-list"><div style="color:var(--text2);font-size:14px">Loading...</div></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px">
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px">📊 Stats</div>
+          <div id="admin-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+        </div>
+      </div>
+      <!-- PROFILE -->
+      <div id="section-profile" class="fade-in" style="display:none">
+        <div class="profile-cover"></div>
+        <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:22px">
+          <div class="profile-avatar-big" id="prof-av-big">?</div>
+          <div style="margin-bottom:8px"><div style="font-size:20px;font-weight:700" id="prof-name">Username</div><div style="font-size:13px;color:var(--text2)" id="prof-role">Member</div></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;max-width:460px">
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px">Edit Profile</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:5px">Display Name</div>
+          <input type="text" class="input-field" id="edit-name" placeholder="Your name">
+          <div style="font-size:13px;color:var(--text2);margin-bottom:5px;margin-top:10px">Avatar URL</div>
+          <input type="url" class="input-field" id="edit-av" placeholder="https://...">
+          <button class="btn-sm" style="margin-top:14px" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- THEME MODAL -->
+<div class="modal-overlay" id="theme-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🎨 Choose Theme</div><button class="modal-close" onclick="closeTheme()">✕</button></div>
+    <div class="modal-body">
+      <div class="theme-grid" style="margin-bottom:28px">
+        <div class="theme-dot active" style="background:linear-gradient(135deg,#7c3aed,#06b6d4)" onclick="setTheme('default')" title="Default"><span>Default</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.15)" onclick="setTheme('glass')"><span>Glass</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#00f5ff,#0080ff)" onclick="setTheme('liquid')"><span>Liquid</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#ff6b00,#ff9500)" onclick="setTheme('fire')"><span>Fire</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#22c55e,#86efac)" onclick="setTheme('nature')"><span>Nature</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#f43f5e,#fb7185)" onclick="setTheme('rose')"><span>Rose</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#eab308,#fde047)" onclick="setTheme('gold')"><span>Gold</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#38bdf8,#bae6fd)" onclick="setTheme('ice')"><span>Ice</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#ff00ff,#00ffff)" onclick="setTheme('synthwave')"><span>Synthwave</span></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#00ff41,#003300)" onclick="setTheme('matrix')"><span>Matrix</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--text3)">⭐ Owner gets Aurora theme auto-applied</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL='https://vniliyaelmhzwrtfgrrj.supabase.co';
+const SB_KEY='sb_publishable_UfZZAO1jWvG6zvsXVueavg_jLeuhtFj';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'toolzx-auth-v1'}});
+
+let cUser=null,cProfile=null,surveyPicks=[],botOK=false;
+let pomInt=null,pomTime=25*60,pomRun=false;
+let guessNum=null,tttBoard=Array(9).fill(null),tttTurn='X';
+let typeStart=null,typeTxt='',drawCtx=null,drawing=false,lastX=0,lastY=0;
+
+// ===== INIT =====
+async function init(){
+  try{
+    const{data:{session}}=await sb.auth.getSession();
+    if(session){
+      cUser=session.user;
+      await loadProfile();
+      if(!cProfile?.username)goTo('name');
+      else goTo('main');
+    } else {
+      // Check URL for OAuth callback
+      const hash=window.location.hash;
+      if(hash.includes('access_token')){
+        const{data:{session:s}}=await sb.auth.getSession();
+        if(s){cUser=s.user;await loadProfile();if(!cProfile?.username)goTo('name');else goTo('main');return;}
+      }
+      goTo('welcome');
+    }
+  }catch(e){goTo('welcome');}
+
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    if(event==='SIGNED_IN'&&session){
+      cUser=session.user;
+      await loadProfile();
+      if(!cProfile?.username)goTo('name');
+      else goTo('main');
+    } else if(event==='SIGNED_OUT'){
+      cUser=null;cProfile=null;goTo('welcome');
+    }
+  });
+}
+
+function goTo(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(p==='main')initMain();
+}
+
+function showSection(name,el){
+  document.querySelectorAll('[id^="section-"]').forEach(s=>s.style.display='none');
+  const sec=document.getElementById('section-'+name);
+  if(sec){sec.style.display='block';}
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const titles={home:'Home',downloader:'Downloader',generators:'Generators',converters:'Converters',security:'Security Tools',design:'Design Tools',text:'Text Tools',calculator:'Calculators',playground:'Playground',admin:'Admin Panel',profile:'Profile'};
+  document.getElementById('topbar-title').textContent=titles[name]||name;
+  if(name==='admin')loadAdmin();
+  if(name==='profile')loadProfilePage();
+  if(window.innerWidth<768)document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar(){
+  if(window.innerWidth<768)document.getElementById('sidebar').classList.toggle('open');
+  else{const mc=document.getElementById('main-content');mc.style.marginLeft=mc.style.marginLeft==='0px'?'252px':'0px';}
+}
+
+// ===== SURVEY =====
+function toggleSurvey(btn,val,isOther=false){
+  if(btn.classList.contains('selected')){btn.classList.remove('selected');surveyPicks=surveyPicks.filter(v=>v!==val);}
+  else{if(surveyPicks.length>=3){toast('Max 3!','error');return;}btn.classList.add('selected');surveyPicks.push(val);}
+  document.getElementById('other-input').classList.toggle('show',isOther&&btn.classList.contains('selected'));
+}
+function submitSurvey(){
+  if(!surveyPicks.length){toast('Pick at least 1!','error');return;}
+  if(surveyPicks.includes('Other')){const v=document.getElementById('other-input').value.trim();if(v)surveyPicks=[...surveyPicks.filter(x=>x!=='Other'),v];}
+  goTo('login');
+}
+
+// ===== AUTH =====
+async function loginGitHub(){
+  toast('Redirecting to GitHub...','success');
+  const{error}=await sb.auth.signInWithOAuth({provider:'github',options:{redirectTo:window.location.href.split('#')[0],scopes:'user:email'}});
+  if(error)toast(error.message,'error');
+}
+async function loginEmail(){
+  if(!botOK){toast("Verify you're human first!",'error');return;}
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  if(!email||!pass){toast('Fill all fields!','error');return;}
+  const{error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error)toast(error.message,'error');
+  else toast('Welcome back! 🔥');
+}
+async function registerEmail(){
+  if(!botOK){toast("Verify you're human first!",'error');return;}
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  if(!email||!pass){toast('Fill all fields!','error');return;}
+  if(pass.length<8){toast('Min 8 chars!','error');return;}
+  const{error}=await sb.auth.signUp({email,password:pass});
+  if(error)toast(error.message,'error');
+  else toast('Check email to verify! 📧');
+}
+function verifyHuman(){botOK=!botOK;document.getElementById('bot-check').classList.toggle('verified',botOK);document.getElementById('bot-box').textContent=botOK?'✓':'';}
+async function confirmSignOut(){if(confirm('Sign out of ToolzX?')){await sb.auth.signOut();toast('Signed out! 👋');}}
+
+// ===== PROFILE =====
+async function loadProfile(){
+  if(!cUser)return;
+  const{data}=await sb.from('profiles').select('*').eq('id',cUser.id).single();
+  cProfile=data;
+}
+function sanitize(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+async function saveName(){
+  const name=sanitize(document.getElementById('username-input').value.trim());
+  if(!name||name.length<2){toast('Name too short!','error');return;}
+  const{data:all}=await sb.from('profiles').select('id');
+  const role=(!all||all.length===0)?'owner':'member';
+  const badge=role==='owner'?'gold':'none';
+  const{error}=await sb.from('profiles').upsert({id:cUser.id,username:name,role,badge,referral_source:surveyPicks,updated_at:new Date().toISOString()});
+  if(error){toast(error.message,'error');return;}
+  await loadProfile();goTo('main');toast('Welcome to ToolzX! 🔥');
+}
+async function saveProfile(){
+  const name=sanitize(document.getElementById('edit-name').value.trim());
+  const av=document.getElementById('edit-av').value.trim();
+  if(!name){toast('Name required!','error');return;}
+  const{error}=await sb.from('profiles').update({username:name,avatar_url:av||null,updated_at:new Date().toISOString()}).eq('id',cUser.id);
+  if(error)toast(error.message,'error');
+  else{await loadProfile();initMain();loadProfilePage();toast('Saved! ✅');}
+}
+
+// ===== MAIN =====
+function initMain(){
+  if(!cProfile)return;
+  const name=cProfile.username||'User';
+  document.getElementById('home-username').textContent=name;
+  document.getElementById('topbar-name').textContent=name;
+  const av=document.getElementById('topbar-avatar');
+  if(cProfile.avatar_url)av.innerHTML=`<img src="${cProfile.avatar_url}" alt="">`;
+  else av.textContent=name[0].toUpperCase();
+  document.getElementById('topbar-badge').textContent=cProfile.badge==='gold'?'⭐':cProfile.badge==='blue'?'🔵':'';
+  if(['admin','owner'].includes(cProfile.role))document.getElementById('admin-nav').style.display='flex';
+  if(cProfile.role==='owner')setTheme('aurora');
+  initDrawCanvas();resetTTT();newGuess();initTyping();updateUnits();updShadow();
+  document.getElementById('tz-time').value=new Date().toISOString().slice(0,16);
+}
+
+// ===== TOOLS =====
+function genPassword(){
+  const U='ABCDEFGHIJKLMNOPQRSTUVWXYZ',L='abcdefghijklmnopqrstuvwxyz',N='0123456789',S='!@#$%^&*()_+-=[]{}|;:,.<>?';
+  let chars='',pw='';
+  if(document.getElementById('pw-upper').checked){chars+=U;pw+=U[Math.random()*U.length|0];}
+  if(document.getElementById('pw-lower').checked){chars+=L;pw+=L[Math.random()*L.length|0];}
+  if(document.getElementById('pw-num').checked){chars+=N;pw+=N[Math.random()*N.length|0];}
+  if(document.getElementById('pw-sym').checked){chars+=S;pw+=S[Math.random()*S.length|0];}
+  if(!chars){toast('Pick at least one option!','error');return;}
+  const len=+document.getElementById('pw-len').value;
+  while(pw.length<len)pw+=chars[Math.random()*chars.length|0];
+  document.getElementById('pw-out').textContent=pw.split('').sort(()=>Math.random()-.5).join('');
+}
+function genQR(){
+  const t=document.getElementById('qr-in').value.trim();
+  if(!t){toast('Enter text!','error');return;}
+  const url=`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(t)}`;
+  document.getElementById('qr-out').innerHTML=`<img src="${url}" style="border-radius:10px;max-width:200px"><br><a href="${url}" download style="color:var(--accent);font-size:13px;text-decoration:none;margin-top:8px;display:inline-block">⬇️ Download</a>`;
+}
+function genUUID(){document.getElementById('uuid-out').textContent='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&0x3|0x8).toString(16);});}
+function genRandom(){const mn=+document.getElementById('rng-min').value||1,mx=+document.getElementById('rng-max').value||100;document.getElementById('rng-out').textContent=Math.floor(Math.random()*(mx-mn+1))+mn;}
+function genLorem(){
+  const w=['lorem','ipsum','dolor','sit','amet','consectetur','adipiscing','elit','sed','do','eiusmod','tempor','incididunt','ut','labore','et','dolore','magna','aliqua','enim','ad','minim','veniam','quis','nostrud','exercitation','ullamco','laboris','nisi','aliquip','commodo','consequat'];
+  const type=document.getElementById('lorem-type').value,n=+document.getElementById('lorem-n').value||50;
+  let r='';
+  if(type==='words')r=Array.from({length:n},()=>w[Math.random()*w.length|0]).join(' ');
+  else if(type==='sentences')for(let i=0;i<n;i++){const s=Array.from({length:Math.random()*12+5|0},()=>w[Math.random()*w.length|0]).join(' ');r+=(i===0?s[0].toUpperCase()+s.slice(1):s)+'. ';}
+  else for(let i=0;i<n;i++){let p='';for(let j=0;j<(Math.random()*4+2|0);j++){const s=Array.from({length:Math.random()*12+5|0},()=>w[Math.random()*w.length|0]).join(' ');p+=(j===0?s[0].toUpperCase()+s.slice(1):s)+'. ';}r+=p+'\n\n';}
+  document.getElementById('lorem-out').textContent=r.trim();
+}
+function rollDice(){const t=+document.getElementById('dice-type').value,n=+document.getElementById('dice-n').value||1;const rolls=Array.from({length:n},()=>Math.floor(Math.random()*t)+1);document.getElementById('dice-out').textContent=rolls.join(' + ')+(n>1?' = '+rolls.reduce((a,b)=>a+b,0):'');}
+function encB64(){try{document.getElementById('b64-out').textContent=btoa(unescape(encodeURIComponent(document.getElementById('b64-in').value)));}catch(e){toast('Invalid!','error');}}
+function decB64(){try{document.getElementById('b64-out').textContent=decodeURIComponent(escape(atob(document.getElementById('b64-in').value)));}catch(e){toast('Invalid Base64!','error');}}
+function encURL(){document.getElementById('url-out').textContent=encodeURIComponent(document.getElementById('url-in').value);}
+function decURL(){try{document.getElementById('url-out').textContent=decodeURIComponent(document.getElementById('url-in').value);}catch(e){toast('Invalid!','error');}}
+function fmtJSON(){try{document.getElementById('json-out').textContent=JSON.stringify(JSON.parse(document.getElementById('json-in').value),null,2);}catch(e){toast('Invalid JSON!','error');}}
+function minJSON(){try{document.getElementById('json-out').textContent=JSON.stringify(JSON.parse(document.getElementById('json-in').value));}catch(e){toast('Invalid JSON!','error');}}
+function toBin(){const n=+document.getElementById('bin-in').value;document.getElementById('bin-out').textContent=`Binary: ${n.toString(2)}\nHex: 0x${n.toString(16).toUpperCase()}\nOctal: ${n.toString(8)}`;}
+function toHex(){document.getElementById('bin-out').textContent='0x'+parseInt(document.getElementById('bin-in').value).toString(16).toUpperCase();}
+function toOct(){document.getElementById('bin-out').textContent=parseInt(document.getElementById('bin-in').value).toString(8);}
+const unitData={temp:['Celsius','Fahrenheit','Kelvin'],length:['Meter','Kilometer','Mile','Foot','Inch','Centimeter'],weight:['Kilogram','Gram','Pound','Ounce'],data:['Byte','Kilobyte','Megabyte','Gigabyte','Terabyte']};
+function updateUnits(){const t=document.getElementById('unit-type').value;const opts=unitData[t].map(u=>`<option>${u}</option>`).join('');document.getElementById('unit-from').innerHTML=opts;document.getElementById('unit-to').innerHTML=opts;}
+function convUnit(){
+  const t=document.getElementById('unit-type').value,val=+document.getElementById('unit-val').value;
+  const from=document.getElementById('unit-from').value,to=document.getElementById('unit-to').value;
+  let result;
+  if(t==='temp'){let c=from==='Celsius'?val:from==='Fahrenheit'?(val-32)*5/9:val-273.15;result=to==='Celsius'?c:to==='Fahrenheit'?c*9/5+32:c+273.15;}
+  else{const f={Meter:1,Kilometer:1e3,Mile:1609.34,Foot:.3048,Inch:.0254,Centimeter:.01,Kilogram:1,Gram:.001,Pound:.453592,Ounce:.0283495,Byte:1,Kilobyte:1024,Megabyte:1048576,Gigabyte:1073741824,Terabyte:1099511627776};result=val*f[from]/f[to];}
+  document.getElementById('unit-out').textContent=`${val} ${from} = ${parseFloat(result.toFixed(6))} ${to}`;
+}
+function convTZ(){try{const d=new Date(document.getElementById('tz-time').value);document.getElementById('tz-out').textContent=d.toLocaleString('en-US',{timeZone:document.getElementById('tz-to').value,dateStyle:'full',timeStyle:'long'});}catch(e){toast('Invalid!','error');}}
+function encText(){const t=document.getElementById('enc-text').value,k=document.getElementById('enc-key').value;if(!t||!k){toast('Fill all!','error');return;}let r='';for(let i=0;i<t.length;i++)r+=String.fromCharCode(t.charCodeAt(i)^k.charCodeAt(i%k.length));document.getElementById('enc-out').textContent=btoa(r);}
+function decText(){try{const e=atob(document.getElementById('enc-text').value),k=document.getElementById('enc-key').value;if(!k){toast('Enter key!','error');return;}let r='';for(let i=0;i<e.length;i++)r+=String.fromCharCode(e.charCodeAt(i)^k.charCodeAt(i%k.length));document.getElementById('enc-out').textContent=r;}catch(e){toast('Invalid!','error');}}
+async function genHash(){const t=document.getElementById('hash-in').value;if(!t){toast('Enter text!','error');return;}const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');document.getElementById('hash-out').textContent=`SHA-256:\n${hex}`;}
+function checkPwStrength(){const pw=document.getElementById('pw-ck').value;let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[A-Z]/.test(pw))s++;if(/[a-z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;const c=['#ef4444','#f97316','#eab308','#22c55e','#10b981','#06b6d4'];const l=['Very Weak','Weak','Fair','Good','Strong','Very Strong'];document.getElementById('pw-str-fill').style.cssText=`width:${s/6*100}%;background:${c[s-1]||c[0]}`;document.getElementById('pw-str-txt').textContent=pw?l[s-1]||'Very Weak':'';}
+function checkURL(){const url=document.getElementById('url-safe').value.trim();try{const p=new URL(url);const bad=['javascript:','data:','vbscript:'];if(bad.some(b=>url.toLowerCase().startsWith(b))){document.getElementById('url-safe-out').textContent='⛔ DANGEROUS: Potential XSS!';return;}document.getElementById('url-safe-out').textContent=`✅ Safe\nProtocol: ${p.protocol}\nDomain: ${p.hostname}\nPath: ${p.pathname}`;}catch(e){document.getElementById('url-safe-out').textContent='❌ Invalid URL';}}
+function convColor(){const h=document.getElementById('color-pick').value;const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);document.getElementById('color-out').textContent=`HEX: ${h.toUpperCase()}\nRGB: rgb(${r}, ${g}, ${b})\nHSL: hsl(${Math.round(Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI+360)%360}, -, ${Math.round((Math.max(r,g,b)+Math.min(r,g,b))/510*100)}%)`;}
+function genGradient(){const c1=document.getElementById('grad-c1').value,c2=document.getElementById('grad-c2').value,d=document.getElementById('grad-dir').value;const css=`linear-gradient(${d}, ${c1}, ${c2})`;document.getElementById('grad-preview').style.background=css;document.getElementById('grad-out').textContent=`background: ${css};`;}
+function updShadow(){const x=document.getElementById('sh-x').value,y=document.getElementById('sh-y').value,b=document.getElementById('sh-b').value,c=document.getElementById('sh-color').value;document.getElementById('sh-xv').textContent=x;document.getElementById('sh-yv').textContent=y;document.getElementById('sh-bv').textContent=b;document.getElementById('sh-prev').style.boxShadow=`${x}px ${y}px ${b}px ${c}`;document.getElementById('sh-out').textContent=`box-shadow: ${x}px ${y}px ${b}px ${c};`;}
+function genPalette(){const h=document.getElementById('pal-base').value;const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);const p=[`rgb(${Math.min(r+80,255)},${Math.min(g+80,255)},${Math.min(b+80,255)})`,`rgb(${Math.min(r+40,255)},${Math.min(g+40,255)},${Math.min(b+40,255)})`,h,`rgb(${Math.max(r-40,0)},${Math.max(g-40,0)},${Math.max(b-40,0)})`,`rgb(${Math.max(r-80,0)},${Math.max(g-80,0)},${Math.max(b-80,0)})`];document.getElementById('pal-out').innerHTML=p.map(c=>`<div onclick="navigator.clipboard.writeText('${c}');toast('Copied!')" style="width:44px;height:44px;background:${c};border-radius:8px;cursor:pointer" title="${c}"></div>`).join('');}
+function countWords(){const t=document.getElementById('wc-in').value;const w=t.trim()?t.trim().split(/\s+/).length:0;document.getElementById('wc-stats').innerHTML=[['Words',w],['Chars',t.length],['No Spaces',t.replace(/\s/g,'').length],['Lines',t.split('\n').length],['Read Time',Math.ceil(w/200)+'min'],['Sentences',t.split(/[.!?]+/).filter(s=>s.trim()).length]].map(([k,v])=>`<div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:700;color:var(--accent)">${v}</div><div style="font-size:12px;color:var(--text2)">${k}</div></div>`).join('');}
+function convCase(type){const t=document.getElementById('case-in').value;const r={upper:t.toUpperCase(),lower:t.toLowerCase(),title:t.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()),camel:t.replace(/(?:^\w|[A-Z]|\b\w)/g,(w,i)=>i===0?w.toLowerCase():w.toUpperCase()).replace(/\s+/g,''),snake:t.toLowerCase().replace(/\s+/g,'_'),kebab:t.toLowerCase().replace(/\s+/g,'-')}[type];document.getElementById('case-out').textContent=r;}
+function checkDiff(){const a=document.getElementById('diff-a').value.split('\n'),b=document.getElementById('diff-b').value.split('\n');let h='<div style="font-family:JetBrains Mono,monospace;font-size:12px">';const ml=Math.max(a.length,b.length);for(let i=0;i<ml;i++){if(a[i]===b[i])h+=`<div style="padding:2px 8px">${a[i]||''}</div>`;else{if(a[i]!==undefined)h+=`<div style="background:#ef444420;color:#ef4444;padding:2px 8px">- ${a[i]}</div>`;if(b[i]!==undefined)h+=`<div style="background:#22c55e20;color:#22c55e;padding:2px 8px">+ ${b[i]}</div>`;}}document.getElementById('diff-out').innerHTML=h+'</div>';}
+function genSlug(){document.getElementById('slug-out').textContent=document.getElementById('slug-in').value.toLowerCase().trim().replace(/[^\w\s-]/g,'').replace(/\s+/g,'-');}
+function revText(type){const t=document.getElementById('rev-in').value;document.getElementById('rev-out').textContent=type==='chars'?t.split('').reverse().join(''):t.split(' ').reverse().join(' ');}
+const MC={'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....','I':'..','J':'.---','K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.','Q':'--.-','R':'.-.','S':'...','T':'-','U':'..-','V':'...-','W':'.--','X':'-..-','Y':'-.--','Z':'--..',' ':'/',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+const RM=Object.fromEntries(Object.entries(MC).map(([k,v])=>[v,k]));
+function toMorse(){document.getElementById('morse-out').textContent=document.getElementById('morse-in').value.toUpperCase().split('').map(c=>MC[c]||c).join(' ');}
+function fromMorse(){document.getElementById('morse-out').textContent=document.getElementById('morse-in').value.split(' ').map(c=>RM[c]||c).join('');}
+function calcBMI(){const w=+document.getElementById('bmi-w').value,h=+document.getElementById('bmi-h').value/100;if(!w||!h){toast('Fill all!','error');return;}const b=(w/h/h).toFixed(1);const cat=b<18.5?'Underweight 🥺':b<25?'Normal 💪':b<30?'Overweight ⚠️':'Obese 🚨';document.getElementById('bmi-out').textContent=`BMI: ${b}\nCategory: ${cat}`;}
+function calcAge(){const d=new Date(document.getElementById('age-dob').value),n=new Date();let y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))y--;document.getElementById('age-out').textContent=`Age: ${y} years old`;}
+function calcLoan(){const p=+document.getElementById('loan-amt').value,r=+document.getElementById('loan-rate').value/100/12,n=+document.getElementById('loan-term').value;if(!p||!r||!n){toast('Fill all!','error');return;}const m=p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1),t=m*n;document.getElementById('loan-out').textContent=`Monthly: Rp ${Math.round(m).toLocaleString('id-ID')}\nTotal: Rp ${Math.round(t).toLocaleString('id-ID')}\nInterest: Rp ${Math.round(t-p).toLocaleString('id-ID')}`;}
+function calcDate(){const a=new Date(document.getElementById('date-a').value),b=new Date(document.getElementById('date-b').value);const diff=Math.abs(b-a);document.getElementById('date-out').textContent=`${Math.floor(diff/86400000)} days\n${Math.floor(diff/604800000)} weeks\n${(diff/3600000).toFixed(1)} hours`;}
+function calcPct(){const type=document.getElementById('pct-type').value,x=+document.getElementById('pct-x').value,y=+document.getElementById('pct-y').value;let r='';if(type==='of')r=`${x}% of ${y} = ${(x/100*y).toFixed(2)}`;else if(type==='change')r=`% Change: ${((y-x)/x*100).toFixed(2)}%`;else r=`${x} is ${(x/y*100).toFixed(2)}% of ${y}`;document.getElementById('pct-out').textContent=r;}
+function startPom(){if(pomRun)return;pomRun=true;pomInt=setInterval(()=>{pomTime--;if(pomTime<=0){clearInterval(pomInt);pomRun=false;pomTime=25*60;toast('Pomodoro done! 🎉');}document.getElementById('pom-disp').textContent=`${String(Math.floor(pomTime/60)).padStart(2,'0')}:${String(pomTime%60).padStart(2,'0')}`;},1000);}
+function pausePom(){clearInterval(pomInt);pomRun=false;}
+function resetPom(){clearInterval(pomInt);pomRun=false;pomTime=25*60;document.getElementById('pom-disp').textContent='25:00';}
+function flipCoin(){const c=document.getElementById('coin');c.style.transform='rotateY(720deg)';setTimeout(()=>{const r=Math.random()<.5;c.textContent=r?'🌝':'🌚';c.style.transform='';document.getElementById('coin-out').textContent=r?'HEADS! 🎉':'TAILS! 😈';},500);}
+function playRPS(ch){const ch2=['rock','paper','scissors'],em={rock:'🪨',paper:'📄',scissors:'✂️'},cpu=ch2[Math.random()*3|0];let res='';if(ch===cpu)res="Tie! 🤝";else if((ch==='rock'&&cpu==='scissors')||(ch==='paper'&&cpu==='rock')||(ch==='scissors'&&cpu==='paper'))res='You WIN! 🎉';else res='You LOSE! 😭';document.getElementById('rps-out').innerHTML=`${em[ch]} vs ${em[cpu]}<br><strong>${res}</strong>`;}
+const typingTexts=['The quick brown fox jumps over the lazy dog','Pack my box with five dozen liquor jugs','How vexingly quick daft zebras jump'];
+function initTyping(){typeTxt=typingTexts[Math.random()*typingTexts.length|0];document.getElementById('type-txt').textContent=typeTxt;}
+function startTyping(){document.getElementById('type-in').disabled=false;document.getElementById('type-in').value='';document.getElementById('type-in').focus();typeStart=null;initTyping();}
+function checkTyping(){const inp=document.getElementById('type-in').value;if(!typeStart)typeStart=Date.now();const wpm=Math.round((inp.trim().split(/\s+/).length)/((Date.now()-typeStart)/60000))||0;document.getElementById('type-stats').textContent=`WPM: ${wpm}`;if(inp===typeTxt){toast(`Done! ${wpm} WPM! 🔥`);document.getElementById('type-in').disabled=true;}}
+function newGuess(){guessNum=Math.floor(Math.random()*100)+1;document.getElementById('guess-hint').textContent="I'm thinking 1-100...";document.getElementById('guess-out').textContent='';}
+function makeGuess(){const g=+document.getElementById('guess-in').value;if(!g||g<1||g>100){toast('Enter 1-100!','error');return;}if(g===guessNum){document.getElementById('guess-out').innerHTML=`<span style="color:var(--green)">🎉 Correct! It was ${guessNum}!</span>`;newGuess();}else document.getElementById('guess-out').innerHTML=g<guessNum?`<span style="color:var(--gold)">📈 Too low!</span>`:`<span style="color:var(--red)">📉 Too high!</span>`;}
+function resetTTT(){tttBoard=Array(9).fill(null);tttTurn='X';renderTTT();document.getElementById('ttt-status').textContent='Your turn (X)';}
+function renderTTT(){document.getElementById('ttt-board').innerHTML=tttBoard.map((c,i)=>`<div onclick="clickTTT(${i})" style="height:68px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;border:2px solid ${c?'var(--accent)':'var(--border)'};">${c||''}</div>`).join('');}
+function clickTTT(i){if(tttBoard[i]||chkTTT())return;tttBoard[i]=tttTurn;const w=chkTTT();if(w){document.getElementById('ttt-status').textContent=`${w} wins! 🎉`;renderTTT();return;}if(tttBoard.every(c=>c)){document.getElementById('ttt-status').textContent="Draw! 🤝";renderTTT();return;}tttTurn=tttTurn==='X'?'O':'X';document.getElementById('ttt-status').textContent=`${tttTurn}'s turn`;renderTTT();}
+function chkTTT(){const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const[a,b,c]of wins)if(tttBoard[a]&&tttBoard[a]===tttBoard[b]&&tttBoard[a]===tttBoard[c])return tttBoard[a];return null;}
+function initDrawCanvas(){const cv=document.getElementById('draw-cv');if(!cv)return;drawCtx=cv.getContext('2d');const getPos=(e,r)=>[((e.touches?e.touches[0].clientX:e.clientX)-r.left)*(cv.width/r.width),((e.touches?e.touches[0].clientY:e.clientY)-r.top)*(cv.height/r.height)];cv.addEventListener('mousedown',e=>{drawing=true;const r=cv.getBoundingClientRect();[lastX,lastY]=getPos(e,r);});cv.addEventListener('mousemove',e=>{if(!drawing)return;const r=cv.getBoundingClientRect();const[x,y]=getPos(e,r);drawCtx.beginPath();drawCtx.strokeStyle=document.getElementById('draw-color').value;drawCtx.lineWidth=document.getElementById('draw-sz').value;drawCtx.lineCap='round';drawCtx.moveTo(lastX,lastY);drawCtx.lineTo(x,y);drawCtx.stroke();lastX=x;lastY=y;});cv.addEventListener('mouseup',()=>drawing=false);cv.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const r=cv.getBoundingClientRect();[lastX,lastY]=getPos(e,r);},{passive:false});cv.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const r=cv.getBoundingClientRect();const[x,y]=getPos(e,r);drawCtx.beginPath();drawCtx.strokeStyle=document.getElementById('draw-color').value;drawCtx.lineWidth=document.getElementById('draw-sz').value;drawCtx.lineCap='round';drawCtx.moveTo(lastX,lastY);drawCtx.lineTo(x,y);drawCtx.stroke();lastX=x;lastY=y;},{passive:false});cv.addEventListener('touchend',()=>drawing=false);}
+function clearCanvas(){if(drawCtx){const c=document.getElementById('draw-cv');drawCtx.clearRect(0,0,c.width,c.height);}}
+function downloadVideo(){const url=document.getElementById('video-url').value.trim();if(!url){toast('Enter URL!','error');return;}const out=document.getElementById('video-out');out.style.display='block';out.textContent='🔄 Processing...';setTimeout(()=>{out.innerHTML=`✅ Use these services:\n<a href="https://ssstik.io" target="_blank" style="color:var(--accent)">📥 TikTok DL</a>  <a href="https://igram.world" target="_blank" style="color:var(--accent)">📥 Instagram DL</a>  <a href="https://y2mate.com" target="_blank" style="color:var(--accent)">📥 YouTube DL</a>`;},1200);}
+function downloadAudio(){const url=document.getElementById('audio-url').value.trim();if(!url){toast('Enter URL!','error');return;}const out=document.getElementById('audio-out');out.style.display='block';out.innerHTML=`✅ Audio services:\n<a href="https://ytmp3.cc" target="_blank" style="color:var(--accent)">🎵 YT→MP3</a>  <a href="https://soundcloudtomp3.app" target="_blank" style="color:var(--accent)">🎵 SC→MP3</a>`;}
+function switchDLTab(t){document.getElementById('dl-video').style.display=t==='video'?'block':'none';document.getElementById('dl-audio').style.display=t==='audio'?'block':'none';document.getElementById('tab-video').className=t==='video'?'btn-sm':'btn-ghost';document.getElementById('tab-audio').className=t==='audio'?'btn-sm':'btn-ghost';}
+async function loadAdmin(){if(!['admin','owner'].includes(cProfile?.role))return;const{data:users}=await sb.from('profiles').select('*').order('created_at');const listEl=document.getElementById('user-list');if(!users?.length){listEl.innerHTML='<div style="color:var(--text2)">No users.</div>';return;}listEl.innerHTML=users.map(u=>`<div class="user-row"><div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${(u.username||'?')[0].toUpperCase()}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.username||'Unknown'} ${u.badge==='gold'?'⭐':u.badge==='blue'?'🔵':''}</div><div style="font-size:11px;color:var(--text2)">${u.id.slice(0,12)}...</div></div><span class="role-badge role-${u.role}">${u.role}</span>${cProfile.role==='owner'&&u.id!==cUser.id?`<select onchange="changeRole('${u.id}',this.value)" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px;font-size:12px"><option ${u.role==='member'?'selected':''}>member</option><option ${u.role==='admin'?'selected':''}>admin</option></select>`:''}</div>`).join('');document.getElementById('admin-stats').innerHTML=[['Total',users.length],['Admins',users.filter(u=>u.role==='admin').length],['Members',users.filter(u=>u.role==='member').length]].map(([k,v])=>`<div style="background:var(--surface2);border-radius:10px;padding:14px;text-align:center"><div style="font-size:26px;font-weight:700;color:var(--accent)">${v}</div><div style="font-size:12px;color:var(--text2)">${k}</div></div>`).join('');}
+async function changeRole(uid,role){if(cProfile?.role!=='owner'){toast('Owner only!','error');return;}const badge=role==='admin'?'blue':'none';const{error}=await sb.from('profiles').update({role,badge}).eq('id',uid);if(error)toast(error.message,'error');else{toast('Role updated! 🔥');loadAdmin();}}
+function loadProfilePage(){if(!cProfile)return;document.getElementById('prof-name').textContent=cProfile.username||'User';document.getElementById('prof-role').textContent=`${(cProfile.role||'member')[0].toUpperCase()+(cProfile.role||'member').slice(1)} ${cProfile.badge==='gold'?'⭐':cProfile.badge==='blue'?'🔵':''}`;document.getElementById('edit-name').value=cProfile.username||'';document.getElementById('edit-av').value=cProfile.avatar_url||'';const av=document.getElementById('prof-av-big');if(cProfile.avatar_url)av.innerHTML=`<img src="${cProfile.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover">`;else av.textContent=(cProfile.username||'?')[0].toUpperCase();}
+function showThemePicker(){document.getElementById('theme-modal').classList.add('show');}
+function closeTheme(){document.getElementById('theme-modal').classList.remove('show');}
+function setTheme(t){document.documentElement.setAttribute('data-theme',t==='default'?'':t);document.querySelectorAll('.theme-dot').forEach(d=>d.classList.remove('active'));try{localStorage.setItem('toolzx-theme',t);}catch(e){}}
+function loadTheme(){try{const t=localStorage.getItem('toolzx-theme');if(t)setTheme(t);}catch(e){}}
+function copyEl(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>toast('Copied! 📋'));}
+function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast show ${type}`;setTimeout(()=>t.className='toast',3000);}
+
+loadTheme();
+init();
+</script>
+</body>
+</html>
