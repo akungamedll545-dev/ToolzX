@@ -753,23 +753,60 @@ async function loadProfile(){
   cProfile=data;
 }
 function sanitize(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+let savingName=false;
+function normalizeUsername(value){
+  return value.trim().replace(/\\s+/g,' ');
+}
+async function usernameAlreadyUsed(name){
+  const wanted=normalizeUsername(name).toLocaleLowerCase();
+  const{data,error}=await sb.from('profiles').select('id,username').neq('id',cUser.id);
+  if(error)throw error;
+  return (data||[]).some(row=>normalizeUsername(row.username||'').toLocaleLowerCase()===wanted);
+}
 async function saveName(){
-  const name=sanitize(document.getElementById('username-input').value.trim());
-  if(!name||name.length<2){toast('Name too short!','error');return;}
-  const{data:all}=await sb.from('profiles').select('id');
-  const role=(!all||all.length===0)?'owner':'member';
-  const badge=role==='owner'?'gold':'none';
-  const{error}=await sb.from('profiles').upsert({id:cUser.id,username:name,role,badge,referral_source:surveyPicks,updated_at:new Date().toISOString()});
-  if(error){toast(error.message,'error');return;}
-  await loadProfile();goTo('main');toast('Welcome to ToolzX! 🔥');
+  if(savingName)return;
+  const input=document.getElementById('username-input');
+  const name=normalizeUsername(input.value);
+  if(name.length<2){toast('Name must be at least 2 characters!','error');input.focus();return;}
+  if(!cUser){toast('Please sign in again!','error');return;}
+  savingName=true;
+  const submit=input.parentElement.querySelector('button');
+  if(submit)submit.disabled=true;
+  try{
+    if(await usernameAlreadyUsed(name)){
+      toast('That name is already used. Choose another one.','error');
+      input.focus();
+      return;
+    }
+    const{data:all,error:allError}=await sb.from('profiles').select('id');
+    if(allError)throw allError;
+    const role=(!all||all.length===0)?'owner':'member';
+    const badge=role==='owner'?'gold':'none';
+    const{error}=await sb.from('profiles').upsert({id:cUser.id,username:name,role,badge,referral_source:surveyPicks,updated_at:new Date().toISOString()});
+    if(error)throw error;
+    await loadProfile();
+    goTo('main');
+    toast('Welcome to ToolzX! 🔥');
+  }catch(error){
+    toast(error.message||'Could not save name. Try again.','error');
+  }finally{
+    savingName=false;
+    if(submit)submit.disabled=false;
+  }
 }
 async function saveProfile(){
-  const name=sanitize(document.getElementById('edit-name').value.trim());
+  const name=normalizeUsername(document.getElementById('edit-name').value);
   const av=document.getElementById('edit-av').value.trim();
-  if(!name){toast('Name required!','error');return;}
-  const{error}=await sb.from('profiles').update({username:name,avatar_url:av||null,updated_at:new Date().toISOString()}).eq('id',cUser.id);
-  if(error)toast(error.message,'error');
-  else{await loadProfile();initMain();loadProfilePage();toast('Saved! ✅');}
+  if(name.length<2){toast('Name must be at least 2 characters!','error');return;}
+  try{
+    if(await usernameAlreadyUsed(name)){
+      toast('That name is already used by another person.','error');
+      return;
+    }
+    const{error}=await sb.from('profiles').update({username:name,avatar_url:av||null,updated_at:new Date().toISOString()}).eq('id',cUser.id);
+    if(error)throw error;
+    await loadProfile();initMain();loadProfilePage();toast('Saved! ✅');
+  }catch(error){toast(error.message||'Could not update profile.','error');}
 }
 
 // ===== MAIN =====
@@ -891,6 +928,14 @@ function setTheme(t){document.documentElement.setAttribute('data-theme',t==='def
 function loadTheme(){try{const t=localStorage.getItem('toolzx-theme');if(t)setTheme(t);}catch(e){}}
 function copyEl(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>toast('Copied! 📋'));}
 function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast show ${type}`;setTimeout(()=>t.className='toast',3000);}
+
+// Enter key submits the display-name form.
+document.getElementById('username-input')?.addEventListener('keydown',event=>{
+  if(event.key==='Enter'){
+    event.preventDefault();
+    saveName();
+  }
+});
 
 loadTheme();
 init();
